@@ -1,10 +1,12 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, Sparkles, Bell } from 'lucide-react'
+import { EnableOptions } from './EnableOptions'
 import { useCallback, useEffect, useState } from 'react'
 import {
   AI_SUMMARY_PERIOD_OPTIONS,
   WORK_RECORD_SETTINGS_CHANGED_EVENT,
   loadWorkRecordSettings,
   saveWorkRecordSettings,
+  reflectPromptMinutes,
   type SystemRecordPeriodId,
   type WorkRecordSettings,
 } from '../lib/workRecordSettings'
@@ -35,15 +37,11 @@ export function WorkRecordGeneralSettings() {
   }
 
   return (
-    <div className="space-y-3 text-xs">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <label className={`flex shrink-0 cursor-pointer items-center gap-2 ${SETTINGS_FIELD_LABEL_CLASS}`}>
-          <input
-            type="checkbox"
-            className="h-3.5 w-3.5 rounded border-ganshale-border text-ganshale-text focus:ring-ganshale-text/20"
-            checked={settings.aiAutoSummaryEnabled}
-            onChange={(e) => {
-              const enabled = e.target.checked
+    <div className="time-general-settings text-xs">
+      <div className="gs-card time-settings-row">
+        <h2 className={SETTINGS_FIELD_LABEL_CLASS}><Sparkles size={16} aria-hidden />AI自动总结</h2>
+        <EnableOptions label="AI自动总结" enabled={settings.aiAutoSummaryEnabled}
+            onChange={(enabled) => {
               persist({
                 ...settings,
                 aiAutoSummaryEnabled: enabled,
@@ -54,8 +52,6 @@ export function WorkRecordGeneralSettings() {
               })
             }}
           />
-          <span>开启 AI 自动总结</span>
-        </label>
         <div className="flex items-center gap-2">
           <label htmlFor="work-record-summary-period" className="shrink-0 text-ganshale-muted">
             自动总结间隔
@@ -88,23 +84,30 @@ export function WorkRecordGeneralSettings() {
         </div>
       </div>
 
-      <label className={`flex shrink-0 cursor-pointer items-center gap-2 ${SETTINGS_FIELD_LABEL_CLASS}`}>
-        <input
-          type="checkbox"
-          className="h-3.5 w-3.5 rounded border-ganshale-border text-ganshale-text focus:ring-ganshale-text/20"
-          checked={settings.reflectPromptEnabled}
-          onChange={(e) =>
+      <div className="gs-card time-settings-row">
+      <h2 className={SETTINGS_FIELD_LABEL_CLASS}><Bell size={16} aria-hidden />回顾弹窗提醒</h2>
+      <EnableOptions label="回顾弹窗提醒" enabled={settings.reflectPromptEnabled}
+          onChange={(enabled) =>
             persist({
               ...settings,
-              reflectPromptEnabled: e.target.checked,
+              reflectPromptEnabled: enabled,
             })
           }
         />
-        <span>开启小回顾弹窗</span>
-      </label>
+      <div className="flex items-center gap-2">
+        <label htmlFor="reflect-prompt-minutes" className="text-ganshale-muted">触发时长</label>
+        <input id="reflect-prompt-minutes" type="number" min={1} max={180} step={1}
+          className="gs-field-input h-8 w-20 rounded-md px-2 text-xs" disabled={!settings.reflectPromptEnabled}
+          value={reflectPromptMinutes(settings)} onChange={event=>{
+            if(event.target.value==='')return
+            const value=Number(event.target.value)
+            if(Number.isFinite(value))persist({...settings,reflectPromptMinutes:Math.min(180,Math.max(1,Math.round(value)))})
+          }}/><span className="text-ganshale-muted">分钟</span>
+      </div>
       <p className="text-[10px] leading-relaxed text-ganshale-subtle">
-        主窗口最小化后，切换应用且单段使用超过 10 分钟时弹出回顾（30 / 60 分钟仅影响文案）
+        主窗口最小化后，切换应用且单段使用达到 {reflectPromptMinutes(settings)} 分钟时弹出回顾。
       </p>
+      </div>
     </div>
   )
 }

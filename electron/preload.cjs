@@ -7,6 +7,7 @@ const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('ganshaleDesktop', {
   setTitleBarColors: (color,symbolColor) => ipcRenderer.invoke('ganshale:title-bar-colors',color,symbolColor),
   exportBrickImage: () => ipcRenderer.invoke('ganshale:export-brick-image'),
+  exportWorkCityImage: () => ipcRenderer.invoke('ganshale:export-work-city-image'),
   copyBrickImage: (dataUrl) => ipcRenderer.invoke('ganshale:copy-brick-image',dataUrl),
   platform: process.platform,
   getUpdateState: () => ipcRenderer.invoke('ganshale:update-state'),
@@ -58,6 +59,14 @@ contextBridge.exposeInMainWorld('ganshaleDesktop', {
    */
   writeObsidianReport: (payload) =>
     ipcRenderer.invoke('ganshale:write-obsidian-report', payload),
+  chooseLocalReportFolder: (options) => ipcRenderer.invoke('ganshale:choose-local-report-folder',options),
+  saveLocalReportFolder: (target) => ipcRenderer.invoke('ganshale:save-local-report-folder',target),
+  getMailAccount: () => ipcRenderer.invoke('ganshale:get-mail-account'),
+  saveMailAccount: (payload) => ipcRenderer.invoke('ganshale:save-mail-account',payload),
+  sendMailReport: (payload) => ipcRenderer.invoke('ganshale:send-mail-report',payload),
+  verifyMailAccount: () => ipcRenderer.invoke('ganshale:verify-mail-account'),
+  pauseMailExport: () => ipcRenderer.invoke('ganshale:pause-mail-export'),
+  writeLocalReport: (payload) => ipcRenderer.invoke('ganshale:write-local-report', payload),
 
   /** @param {string} query */
   /** @returns {Promise<{ ok: boolean; hits?: { name: string; path?: string }[]; error?: string }>} */
@@ -130,8 +139,8 @@ contextBridge.exposeInMainWorld('ganshaleDesktop', {
   showTodoReminder: (payload) => ipcRenderer.invoke('ganshale:show-todo-reminder', payload),
 
   /** 与设置页「开启小回顾弹窗」同步 */
-  setReflectPromptEnabled: (enabled) =>
-    ipcRenderer.invoke('ganshale:set-reflect-prompt-enabled', enabled),
+  setReflectPromptEnabled: (enabled, minutes) =>
+    ipcRenderer.invoke('ganshale:set-reflect-prompt-enabled', enabled, minutes),
 
   onSessionReflection: (callback) => {
     const channel = 'ganshale:session-reflection'

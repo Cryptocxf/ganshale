@@ -25,6 +25,7 @@ interface InstalledAppRow {
 }
 
 interface GanshaleDesktopBridge {
+  exportWorkCityImage?: () => Promise<{ok:boolean;dataUrl?:string;width?:number;height?:number;cssWidth?:number;cssHeight?:number;error?:string}>
   exportBrickImage?: () => Promise<{ ok: boolean; dataUrl?: string; width?: number; height?: number; error?: string }>
   copyBrickImage?: (dataUrl:string) => Promise<{ok:boolean;error?:string}>
   setTitleBarColors?: (color:string,symbolColor:string) => Promise<boolean>
@@ -68,6 +69,14 @@ interface GanshaleDesktopBridge {
   getPrivateLlmProfile: () => { baseUrl: string; apiKey: string; gatewayModelId: string; models?: { id: string; description: string }[] } | null
   setLlmApiKey: (apiKey: string) => { ok: boolean; error?: string }
   /** 写入 Obsidian Vault 中的 Markdown 报告 */
+  chooseLocalReportFolder?: (options?:{draft:boolean}) => Promise<{ok:boolean;path?:string;canceled?:boolean;error?:string}>
+  saveLocalReportFolder?: (target:string) => Promise<{ok:boolean;error?:string}>
+  getMailAccount?: () => Promise<{ok:boolean;settings?:import('./lib/mailAccountSettings').MailAccountSettings;hasPassword?:boolean;error?:string}>
+  sendMailReport?: (payload:{kind:'daily'|'weekly'|'monthly';date:string;content:string}) => Promise<{ok:boolean;skipped?:boolean;duplicate?:boolean;error?:string}>
+  verifyMailAccount?: () => Promise<{ok:boolean;error?:string}>
+  pauseMailExport?: () => Promise<{ok:boolean;error?:string}>
+  saveMailAccount?: (payload:{settings:import('./lib/mailAccountSettings').MailAccountSettings;password:string}) => Promise<{ok:boolean;hasPassword?:boolean;error?:string}>
+  writeLocalReport?: (payload:{kind:'daily'|'weekly'|'monthly';date:string;content:string}) => Promise<{ok:boolean;filePath?:string;error?:string}>
   writeObsidianReport?: (payload: {
     vaultPath: string
     relativePath: string
@@ -86,7 +95,7 @@ interface GanshaleDesktopBridge {
     body?: string
     priority?: number
   }) => Promise<{ ok: boolean; error?: string }>
-  setReflectPromptEnabled?: (enabled: boolean) => Promise<{ ok: boolean }>
+  setReflectPromptEnabled?: (enabled: boolean, minutes?: number) => Promise<{ ok: boolean }>
   /** 屏幕锁屏状态变更：锁屏 true / 解锁 false */
   onScreenLockChange?: (cb: (locked: boolean) => void) => () => void
 }

@@ -36,7 +36,7 @@ export function GanshaleLogoMark({
         width={size}
         height={size}
         className={[
-          'h-full w-full select-none object-contain',
+          'gs-theme-logo h-full w-full select-none object-contain',
           isSplash ? '' : 'drop-shadow-md',
         ]
           .filter(Boolean)

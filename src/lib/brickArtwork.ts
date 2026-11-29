@@ -7,6 +7,7 @@ import { brickRestDay } from './brickRestDay'
 
 export type BrickAssets = { theme?: 'light'|'dark'; fronts: HTMLImageElement; characters: HTMLImageElement; logo: HTMLImageElement; icons?: Map<string,HTMLImageElement>; background?: HTMLImageElement }
 export type BrickRect = { x: number; y: number; w: number; h: number }
+export type BrickTypography = { fontFamily:string; text:string; accent:string; holiday:string }
 export type BrickHit = BrickRect & { date: string; id:string }
 export type BrickExportRatio = '16:9' | '9:16'
 export const BRICK_EXPORT_SIZES = { '16:9': { width: 1920, height: 1080 }, '9:16': { width: 1080, height: 1920 } } as const
@@ -21,7 +22,12 @@ function archiveIcon(ctx:CanvasRenderingContext2D,kind:'calendar'|'clock'|'troph
 }
 const appFont = () => "'Segoe UI', 'Microsoft YaHei', sans-serif"
 const darkContexts=new WeakSet<CanvasRenderingContext2D>()
-const text = (ctx: CanvasRenderingContext2D, value: string, x: number, y: number, size: number, color = ink, weight = '400') => { ctx.fillStyle = darkContexts.has(ctx) ? (color==='#59432e'||color==='#26150f'?color:color==='#b6382e'?'#f1978c':color===gold||color===terracotta?'#83c8ba':'#d8e5e1') : color; ctx.font = `${weight} ${size}px ${appFont()}`; ctx.fillText(value, x, y) }
+const chartTypography=new WeakMap<CanvasRenderingContext2D,BrickTypography>()
+const text = (ctx: CanvasRenderingContext2D, value: string, x: number, y: number, size: number, color = ink, weight = '400') => {
+  const typography=chartTypography.get(ctx)
+  ctx.fillStyle=typography?(color==='#59432e'||color===copper?typography.text:color==='#875b22'?typography.accent:color==='#b6382e'?typography.holiday:color):darkContexts.has(ctx)?(color==='#59432e'||color==='#26150f'?color:color==='#b6382e'?'#f1978c':color===gold||color===terracotta?'#83c8ba':'#d8e5e1'):color
+  ctx.font=`${weight} ${size}px ${typography?.fontFamily||appFont()}`;ctx.fillText(value,x,y)
+}
 function wordmark(ctx:CanvasRenderingContext2D,x:number,y:number,size:number){
   text(ctx,APP_DISPLAY_NAME,x,y,size,ink,'600')
   const width=ctx.measureText(APP_DISPLAY_NAME).width,englishSize=Math.max(8,size-4)
@@ -100,10 +106,11 @@ export function drawHourlyHoles(ctx:CanvasRenderingContext2D,box:BrickRect,secon
   ctx.restore()
 }
 /** Chronological hourly/monthly brick columns, shared by the client and export. */
-export function drawBrickTower(ctx: CanvasRenderingContext2D, days: DayBrick[], assets: BrickAssets, box: BrickRect, mode: 'month' | 'year', selected = '', fillStage = false): BrickHit[] {
+export function drawBrickTower(ctx: CanvasRenderingContext2D, days: DayBrick[], assets: BrickAssets, box: BrickRect, mode: 'month' | 'year', selected = '', fillStage = false, dashboard = false, typography?:BrickTypography): BrickHit[] {
+  if(dashboard&&typography)chartTypography.set(ctx,typography);else chartTypography.delete(ctx)
   if(assets.theme==='dark')darkContexts.add(ctx);else darkContexts.delete(ctx)
   const columns=buildBrickColumns(days,mode),workerSpace=box.w*(mode==='month'?.10:.22),baseSize=180,sceneScale=.5,faceRatio=.52
-  const plot=brickScenePlot(box,mode)
+  const plot=dashboard?{x:box.x+20,y:box.y+28,w:Math.max(1,box.w-44),h:Math.max(1,box.h-76)}:brickScenePlot(box,mode)
   const cells=layoutBrickColumns(columns,plot,mode),bottom=plot.y+plot.h
   ctx.save()
   ctx.textAlign='center'
@@ -146,6 +153,10 @@ export function drawBrickTower(ctx: CanvasRenderingContext2D, days: DayBrick[], 
       if(top)text(ctx,String(column.bricks.length),top.x+top.w/2,top.y-8,Math.min(14,Math.max(9,pitch*.4)),'#875b22','600')
     }
     ctx.restore()
+  }
+  if(dashboard){
+    if(!days.length){ctx.save();ctx.textAlign='center';text(ctx,'暂无工时记录',box.x+box.w/2,box.y+box.h/2,14,copper);ctx.restore()}
+    ctx.restore();return hits
   }
   const total = days.reduce((sum, day) => sum + day.seconds, 0) / 3600
   const tired = total >= (mode === 'month' ? 80 : 900), exhausted = total >= (mode === 'month' ? 160 : 1800)

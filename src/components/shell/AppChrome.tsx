@@ -1,13 +1,12 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import {
   Calendar,
   ChevronLeft,
   ChevronRight,
   CalendarDays,
   CalendarRange,
-  BrickWall,
-  ListTodo,
-  Bot, ScrollText, Clock, LayoutGrid, Info,
+  ChartNoAxesCombined,
+  Bot, ScrollText, Clock, LayoutGrid, Info, Download,
 } from 'lucide-react'
 import { DailyDatePicker } from '../DailyDatePicker'
 import { DailyReportHeaderActions } from '../DailyReportHeaderActions'
@@ -33,19 +32,42 @@ import type { NavKey } from '../../data/mock'
 import { isSettingsSection } from '../../data/mock'
 import './appDrawer.css'
 import { LogoPreview } from '../brand/LogoPreview'
+import { TitlebarTodos } from '../todo/TitlebarTodos'
+import { CardSearch } from './CardSearch'
+import { DrawerNavigation } from './DrawerNavigation'
 
 const nav: { key: NavKey; label: string; icon: typeof Calendar }[] = [
+  { key: 'bricks', label: '总览', icon: ChartNoAxesCombined },
   { key: 'daily', label: '每日', icon: Calendar },
   { key: 'weekly', label: '每周', icon: CalendarRange },
   { key: 'monthly', label: '每月', icon: CalendarDays },
-  { key: 'todos', label: '待办', icon: ListTodo },
-  { key: 'bricks', label: '工时汇总', icon: BrickWall },
   { key: 'models', label: '模型', icon: Bot },
   { key: 'prompts', label: '提示词', icon: ScrollText },
   { key: 'time', label: '时间', icon: Clock },
+  { key: 'exports', label: '导出', icon: Download },
   { key: 'theme', label: '主题', icon: LayoutGrid },
   { key: 'about', label: '关于', icon: Info },
 ]
+
+const pageDescriptions: Partial<Record<NavKey, string>> = {
+  daily: '查看当日办公时长、应用使用情况与工作记录，整理并生成日报。',
+  weekly: '汇总本周工作投入与每日记录，回顾工作进展并生成周报。',
+  monthly: '纵览月度工时与使用趋势，回顾阶段成果并生成月报。',
+  bricks: 'BRICK BY BRICK, I CAN BUILD SOMETHING REMARKABLE.',
+  models: '配置模型服务地址、密钥与模型，供自动总结和报告生成使用。',
+  prompts: '编辑自动总结及日报、周报、月报的提示词，调整生成内容与格式。',
+  time: '设置自动总结、回顾提醒，以及日报、周报和月报的生成时间。',
+  exports: '管理本地报告导出与 Obsidian 自动导出，查看邮箱导出支持情况。',
+  theme: '选择客户端配色与界面风格，预览各主题在每日看板中的呈现效果。',
+  about: '查看软件版本、主要功能与更新信息，检查并获取新版本。',
+}
+
+function selectSettingsCard(target:EventTarget|null,root:HTMLElement){
+  const card=target instanceof Element?target.closest<HTMLElement>('.gs-card'):null
+  if(!card||!root.contains(card))return
+  root.querySelectorAll('[data-glass-selected]').forEach(node=>node.removeAttribute('data-glass-selected'))
+  card.dataset.glassSelected='true'
+}
 
 interface AppChromeProps {
   active: NavKey
@@ -61,6 +83,26 @@ export function AppChrome({
   children,
 }: AppChromeProps) {
   const [collapsed,setCollapsed]=useState(false)
+  const [mailStatus,setMailStatus]=useState('')
+  useEffect(()=>{
+    let timer:ReturnType<typeof setTimeout>
+    const handler=(event:Event)=>{setMailStatus(String((event as CustomEvent).detail).slice(0,240));clearTimeout(timer);timer=setTimeout(()=>setMailStatus(''),6000)}
+    window.addEventListener('ganshale-mail-export-status',handler)
+    return()=>{clearTimeout(timer);window.removeEventListener('ganshale-mail-export-status',handler)}
+  },[])
+  useLayoutEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let animations: Animation[] = []
+    {
+      const cards = [...document.querySelectorAll<HTMLElement>('.gs-page-enter .gs-card, .gs-page-enter .time-settings-row, .about-settings-content section')]
+        .filter(card => card.getBoundingClientRect().width > 0 && !card.parentElement?.closest('.gs-card'))
+        .sort((a,b) => a.getBoundingClientRect().top-b.getBoundingClientRect().top || a.getBoundingClientRect().left-b.getBoundingClientRect().left)
+      animations = cards.map((card,index) => card.animate([
+        {opacity:0,translate:'0 8px'}, {opacity:1,translate:'0 0'},
+      ], {duration:250,delay:index*50,easing:'cubic-bezier(.22,1,.36,1)',fill:'backwards'}))
+    }
+    return () => {animations.forEach(animation=>animation.cancel())}
+  }, [active])
   useEffect(()=>{
     const sync=()=>{
       const drawer=document.querySelector('.gs-drawer')
@@ -101,6 +143,7 @@ export function AppChrome({
   const overviewCompact =
     active === 'daily' || active === 'weekly' || active === 'monthly' || active === 'bricks'
   const settingsPage = active === 'settings' || isSettingsSection(active)
+  const glassCardPage = ['daily','weekly','monthly','exports','time','prompts'].includes(active)
   const todosPage = active === 'todos'
   const compactContentPage =
     active === 'bricks' ||
@@ -108,7 +151,6 @@ export function AppChrome({
     active === 'weekly' ||
     active === 'monthly' ||
     active === 'todos'
-  const hidePageHeader = compactContentPage
   const chromeInsetX = APP_CHROME_INSET_X_COMPACT
 
   return (
@@ -122,17 +164,17 @@ export function AppChrome({
       data-drawer-collapsed={collapsed}
     >
       <div className="gs-window-drag" aria-hidden="true"/>
+      <div className="gs-titlebar-divider" aria-hidden="true" />
+      <button className="gs-drawer-close" aria-label={collapsed?'展开导航':'收起导航'} aria-expanded={!collapsed} aria-controls="gs-drawer-navigation" onClick={()=>setCollapsed(value=>!value)}>{collapsed?<ChevronRight size={18} strokeWidth={3} aria-hidden/>:<ChevronLeft size={18} strokeWidth={3} aria-hidden/>}</button>
+      {mailStatus&&<div role="status" className="gs-mail-export-toast">{mailStatus}</div>}
       <aside className="gs-drawer" aria-label="应用导航">
         <div className="gs-drawer-brand">
           <LogoPreview />
           {!collapsed&&<div className="gs-drawer-wordmark">干啥了<small>Didly</small></div>}
-          <button className="gs-drawer-close" aria-label={collapsed?'展开导航':'收起导航'} aria-expanded={!collapsed} aria-controls="gs-drawer-navigation" onClick={()=>setCollapsed(value=>!value)}>{collapsed?<ChevronRight size={18} strokeWidth={3} aria-hidden/>:<ChevronLeft size={18} strokeWidth={3} aria-hidden/>}</button>
         </div>
+        <CardSearch collapsed={collapsed} onExpand={()=>setCollapsed(false)} onNavigate={onNavigate} />
                     <div id="gs-drawer-navigation">
-              <nav
-                className="flex min-w-0 gap-1 overflow-x-auto pb-0.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                aria-label="主导航"
-              >
+              <DrawerNavigation active={active} collapsed={collapsed}>
                 {nav.map(({ key, label, icon: Icon }) => {
                   const on = active === key
                   return (
@@ -154,21 +196,21 @@ export function AppChrome({
                         on ? 'gs-nav-pill--active' : '',
                       ].join(' ')}
                     >
-                      <Icon
+                      <span className="gs-nav-content"><Icon
                         className={['h-4 w-4', on ? 'opacity-100' : 'opacity-90'].join(' ')}
                         strokeWidth={1.65}
                       />
-                      {!collapsed && <span className={on ? 'font-bold text-white' : undefined}>{label}</span>}
+                      {!collapsed && <span className={on ? 'font-bold text-white' : undefined}>{label}</span>}</span>
                     </button>
                   )
                 })}
-              </nav>
+              </DrawerNavigation>
             </div>
 
 
-        {!collapsed&&<p className="gs-drawer-foot">本地工作记录<span>干啥了 · Didly</span></p>}
+        <div className="gs-drawer-todos"><span className="gs-drawer-todos-label">我的待办</span><TitlebarTodos /></div>
       </aside>
-      <header className="gs-chrome-header sticky top-0 z-40 shrink-0">
+      <header className="gs-chrome-header sticky top-0 z-40 shrink-0" data-compact-records={['daily','weekly','monthly','bricks'].includes(active)} data-city-header={active === 'bricks'}>
         <div
           className={[
             APP_CHROME_CONTENT_WIDTH_CLASS,
@@ -183,9 +225,10 @@ export function AppChrome({
               'gap-2 md:gap-3',
             ].join(' ')}
           >
-            <h1 className="gs-workspace-title">{pageTitle}</h1>
+            <div className="min-w-0"><h1 className="gs-workspace-title">{active === 'bricks' ? `${new Date().getFullYear()}年 | 我搬砖，也能盖出点名堂` : pageTitle}</h1>{pageDescriptions[active] && <p className="mt-1 text-[11px] leading-relaxed text-ganshale-muted">{pageDescriptions[active]}</p>}</div>
 
             <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3 md:shrink-0">
+              {active === 'models' || active === 'prompts' || active === 'settings' || active === 'bricks' ? <div id="settings-header-actions" /> : null}
               {active === 'bricks' ? <div id="brick-navigation-tools" /> : null}
               {active === 'daily' ? (
                 <>
@@ -232,23 +275,14 @@ export function AppChrome({
               ].join(' '),
         ].join(' ')}
       >
-        {!overviewCompact && !hidePageHeader ? (
-          <div className="mb-6 flex flex-wrap items-end justify-between gap-3 border-b border-slate-200/90 pb-5 md:mb-8 md:pb-6">
-            <div>
-              <p className="font-mono text-[10px] font-medium uppercase tracking-[0.2em] text-ganshale-sky">
-                Didly
-              </p>
-              <h1 className="mt-1 font-display text-2xl font-bold tracking-tight text-ganshale-text md:text-[1.65rem]">
-                {pageTitle}
-              </h1>
-            </div>
-          </div>
-        ) : null}
-
         <div
+          data-settings-glass={glassCardPage}
+          data-overview-cards={['daily','weekly','monthly'].includes(active)}
+          onPointerDownCapture={event=>{if(glassCardPage)selectSettingsCard(event.target,event.currentTarget)}}
+          onFocusCapture={event=>{if(glassCardPage)selectSettingsCard(event.target,event.currentTarget)}}
           className={[
             overviewCompact
-              ? 'flex min-h-0 flex-1 flex-col gap-2'
+              ? 'gs-page-enter flex min-h-0 flex-1 flex-col gap-2'
               : todosPage
                 ? 'flex min-h-0 flex-1 flex-col'
               : settingsPage

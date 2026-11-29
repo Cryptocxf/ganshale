@@ -1,5 +1,6 @@
-import { ScrollText } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { SettingsHeaderActions } from './SettingsHeaderActions'
+import { Sparkles, Calendar, CalendarRange, CalendarDays, type LucideIcon } from 'lucide-react'
 import {
   resolveAiAutoSummaryPrompt,
   usesAiAutoSummaryWindowPlaceholder,
@@ -17,7 +18,6 @@ import {
 } from '../lib/workRecordSettings'
 import {
   SETTINGS_FIELD_LABEL_BLOCK_CLASS,
-  SETTINGS_PAGE_TITLE_CLASS,
 } from './dashboardLayout'
 
 const textareaCls =
@@ -29,6 +29,12 @@ type PromptForm = Pick<
 >
 
 type PromptFieldId = keyof PromptForm
+const promptIcons: Record<PromptFieldId, LucideIcon> = {
+  aiAutoSummaryPrompt: Sparkles,
+  dailyReportPrompt: Calendar,
+  weeklyReportPrompt: CalendarRange,
+  monthlyReportPrompt: CalendarDays,
+}
 
 function configToPromptForm(config: LlmUserConfig): PromptForm {
   return {
@@ -61,9 +67,11 @@ function PromptField({
   value: string
   onChange: (value: string) => void
 }) {
+  const Icon = promptIcons[id]
   return (
-    <div className="flex min-h-0 flex-col gap-2">
-      <label htmlFor={`prompt-${id}`} className={`shrink-0 ${SETTINGS_FIELD_LABEL_BLOCK_CLASS}`}>
+    <div className="gs-card flex min-h-0 min-w-0 flex-col gap-2 rounded-xl border border-ganshale-border p-4">
+      <label htmlFor={`prompt-${id}`} className={`flex shrink-0 items-center gap-2 ${SETTINGS_FIELD_LABEL_BLOCK_CLASS}`}>
+        <Icon size={16} strokeWidth={1.8} className="shrink-0 text-ganshale-accent" aria-hidden />
         {label}
       </label>
       <textarea
@@ -168,13 +176,8 @@ export function PromptsSettings() {
   }
 
   return (
-    <section className="flex h-full min-h-0 w-full flex-col rounded-xl border border-ganshale-border bg-ganshale-surface py-4 pl-4 pr-[10px] shadow-sm">
-      <h3 className={`shrink-0 ${SETTINGS_PAGE_TITLE_CLASS}`}>
-        <ScrollText className="h-4 w-4 text-ganshale-accent" strokeWidth={1.6} />
-        提示词
-      </h3>
-
-      <div className="mt-5 flex min-h-0 flex-1 flex-col gap-4 text-xs">
+    <section className="flex h-full min-h-0 w-full flex-col">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 text-xs">
         <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-2 gap-x-4 gap-y-4">
           {PROMPT_GRID.flat().map(({ id, label }) => (
             <PromptField
@@ -187,7 +190,7 @@ export function PromptsSettings() {
           ))}
         </div>
 
-        <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <SettingsHeaderActions>
           <button
             type="button"
             disabled={!dirty}
@@ -212,7 +215,7 @@ export function PromptsSettings() {
             恢复默认
           </button>
           {note ? <span className="text-[11px] text-ganshale-muted">{note}</span> : null}
-        </div>
+        </SettingsHeaderActions>
       </div>
     </section>
   )

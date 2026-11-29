@@ -11,13 +11,14 @@ import { AboutSettings } from './AboutSettings'
 import { ModelConfigSettings } from './ModelConfigSettings'
 import { PromptsSettings } from './PromptsSettings'
 import { TimeSettings } from './TimeSettings'
+import { ExportSettings } from './ExportSettings'
 import {
   SETTINGS_CONTENT_PANEL_CLASS,
   SETTINGS_NAV_PANEL_CLASS,
   SETTINGS_SHELL_CLASS,
 } from './dashboardLayout'
 
-type SettingsSection = 'theme' | 'time' | 'prompts' | 'models' | 'about'
+type SettingsSection = 'theme' | 'time' | 'prompts' | 'models' | 'about' | 'exports'
 
 const NAV: { id: SettingsSection; label: string; icon: typeof LayoutGrid }[] = [
   { id: 'models', label: '模型配置', icon: Bot },
@@ -38,7 +39,7 @@ export function SettingsView({sectionOverride}:{sectionOverride?:SettingsSection
   const section=sectionOverride??localSection
 
   return (
-    <div className={SETTINGS_SHELL_CLASS}>
+    <div className={`${SETTINGS_SHELL_CLASS} ${['about','theme','time','prompts','exports'].includes(section) ? 'settings-card-layout' : ''} ${section === 'about' ? 'about-settings-shell' : ''}`}>
       {!sectionOverride&&<nav className={SETTINGS_NAV_PANEL_CLASS} aria-label="设置分类">
         <ul className="space-y-0.5">
           {NAV.map(({ id, label, icon: Icon }) => {
@@ -63,6 +64,9 @@ export function SettingsView({sectionOverride}:{sectionOverride?:SettingsSection
       <div
         className={[
           SETTINGS_CONTENT_PANEL_CLASS,
+          section === 'models' ? 'model-settings-panel' : '',
+          section === 'about' ? 'about-settings-content' : '',
+          section === 'time' || section === 'prompts' || section === 'exports' ? 'time-settings-content' : '',
           section === 'prompts' ? 'overflow-hidden' : '',
           section !== 'prompts' ? 'space-y-6' : '',
         ]
@@ -79,6 +83,8 @@ export function SettingsView({sectionOverride}:{sectionOverride?:SettingsSection
           <ModelConfigSettings />
         ) : section === 'time' ? (
           <TimeSettings />
+        ) : section === 'exports' ? (
+          <ExportSettings />
         ) : section === 'theme' ? (
           <AppearanceSettings />
         ) : null}

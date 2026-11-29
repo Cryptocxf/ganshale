@@ -14,6 +14,8 @@ import { assertLlmConfigured,getConfiguredGatewayModel,getLlmInvokeConfig } from
 import { streamChatCompletion } from '../lib/llmOpenAI'
 import { loadWeeklyReportGenerationPrompt } from '../lib/llmUserConfig'
 import { syncReportToObsidian } from '../lib/obsidianReportExport'
+import { syncReportToLocal } from '../lib/localReportExport'
+import { syncReportToMail } from '../lib/mailReportExport'
 import { startOfWeekMondayLocal } from '../lib/timeutil'
 import {
 loadAutoWeeklyReportFiredKey,
@@ -95,6 +97,8 @@ export function WeeklyReportProvider({ children }: { children: ReactNode }) {
         const normalized = normalizeWeeklyReportTitleDate(body, weekStart)
         setReportText(normalized)
         appendWeeklyReportHistory(weekStart, normalized)
+        void syncReportToLocal('weekly', weekStart, normalized)
+        void syncReportToMail('weekly', weekStart, normalized)
         void syncReportToObsidian('weekly', weekStart, normalized).then((res) => {
           if (!res.ok && !res.skipped) {
             console.warn('[ganshale] Obsidian 周报导出失败:', res.error)

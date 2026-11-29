@@ -6,6 +6,7 @@ import {
   minuteCellsForHour,
 } from '../lib/workdayHourDetail'
 import { DashboardModalRoot } from './DashboardModalRoot'
+import { TimeTrainHourCarriage } from './TimeTrainHourCarriage'
 import { DashboardSectionSubtitle } from './DashboardSectionSubtitle'
 import { DashboardSectionTitle } from './DashboardSectionTitle'
 import {
@@ -83,6 +84,8 @@ export function WorkdayHourDetailModal({ hour, timeline, onClose }: WorkdayHourD
         </div>
 
         <div className={DASHBOARD_DETAIL_MODAL_BODY_CLASS}>
+          <TimeTrainHourCarriage hour={hour} activeMinutes={cells.filter(cell => cell.label !== null).length} />
+          <h3 className="hour-detail-minute-heading"><Clock3 size={15} aria-hidden />分钟记录</h3>
           <DashboardSectionSubtitle className="mb-2 pl-0 sm:pl-0">
             横轴为该小时内每分钟（共 60 格）
           </DashboardSectionSubtitle>

@@ -14,7 +14,6 @@ import {
 } from '../lib/aggregations'
 import {
   WINDOW_DWELL_IDLE_CLOSE_MS,
-  WINDOW_DWELL_PROMPT_MILESTONES_SEC,
 } from '../lib/windowDwellPromptConfig'
 import {
   WORK_RECORDS_UPDATED_EVENT,
@@ -26,6 +25,7 @@ import {
   GS_MODAL_HEADER_DIVIDER_CLASS,
 } from './dashboardLayout'
 import { DashboardModalRoot } from './DashboardModalRoot'
+import { loadWorkRecordSettings, WORK_RECORD_SETTINGS_CHANGED_EVENT, reflectPromptMinutes, isReflectPromptEnabled } from '../lib/workRecordSettings'
 
 type PromptState = {
   event: AwEvent
@@ -53,6 +53,12 @@ export function WindowDwellPrompt() {
   const [idleTick, setIdleTick] = useState(0)
   const [idleRemaining, setIdleRemaining] = useState(Math.ceil(WINDOW_DWELL_IDLE_CLOSE_MS / 1000))
   const [hovering, setHovering] = useState(false)
+  const [reflectSettings,setReflectSettings] = useState(loadWorkRecordSettings)
+  useEffect(()=>{
+    const sync=()=>setReflectSettings(loadWorkRecordSettings())
+    window.addEventListener(WORK_RECORD_SETTINGS_CHANGED_EVENT,sync);window.addEventListener('storage',sync)
+    return()=>{window.removeEventListener(WORK_RECORD_SETTINGS_CHANGED_EVENT,sync);window.removeEventListener('storage',sync)}
+  },[])
 
   const firedRef = useRef<Set<string>>(new Set())
   const prevSegmentEventIdRef = useRef<string | null>(null)
@@ -109,9 +115,9 @@ export function WindowDwellPrompt() {
   }, [day])
 
   useEffect(() => {
-    if (!ready || !liveSeg.event || prompt) return
+    if (!ready || !liveSeg.event || prompt || !isReflectPromptEnabled(reflectSettings)) return
     const { event, seconds } = liveSeg
-    for (const m of WINDOW_DWELL_PROMPT_MILESTONES_SEC) {
+    for (const m of [reflectPromptMinutes(reflectSettings)*60]) {
       if (seconds < m) break
       const key = `${event.id}:${m}`
       if (firedRef.current.has(key)) continue
@@ -122,7 +128,7 @@ export function WindowDwellPrompt() {
       setPrompt({ event, milestoneSec: m, draft: '' })
       break
     }
-  }, [ready, liveSeg, prompt])
+  }, [ready, liveSeg, prompt, reflectSettings])
 
   useEffect(() => {
     if (!prompt) return

@@ -43,6 +43,8 @@ import { streamChatCompletion } from '../lib/llmOpenAI'
 import { loadDailyReportGenerationPrompt } from '../lib/llmUserConfig'
 import { LOCAL_MIDNIGHT_EVENT } from '../lib/localMidnight'
 import { syncReportToObsidian } from '../lib/obsidianReportExport'
+import { syncReportToLocal } from '../lib/localReportExport'
+import { syncReportToMail } from '../lib/mailReportExport'
 import { buildWorkRecordBlock,loadWorkRecords } from '../lib/workRecordStore'
 import { DailyReportContext,type DailyReportContextValue,loadAttachDailyContext,saveAttachDailyContext } from './DailyReportContext'
 import { useGanshaleData } from './useGanshaleData'
@@ -198,6 +200,8 @@ export function DailyReportProvider({ children }: { children: ReactNode }) {
         const normalized = normalizeDailyReportTitleDate(body, day)
         if (opts?.saveToHistory) {
           appendDailyReportHistory(day, normalized)
+          void syncReportToLocal('daily', day, normalized)
+          void syncReportToMail('daily', day, normalized)
           void syncReportToObsidian('daily', day, normalized).then((res) => {
             if (res.skipped) return
             if (!res.ok) {

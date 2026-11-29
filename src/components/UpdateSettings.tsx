@@ -26,7 +26,7 @@ export function UpdateSettings({ embedded = false }: { embedded?: boolean }) {
     <p className="text-xs text-ganshale-muted" role="status">{desktop ? state.message : '请在桌面客户端中检查更新'}</p>
     {state.status === 'downloading' ? <div><progress className="w-full" max={100} value={state.percent} /><p className="text-xs tabular-nums">{state.percent.toFixed(1)}%</p></div> : null}
     <div className="flex flex-wrap gap-2">
-      <button type="button" disabled={!desktop?.checkUpdate || busy || state.status === 'downloaded'} className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-3 py-2 text-xs font-medium text-white shadow-sm transition hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-50" onClick={() => void action('check')}><RefreshCw className={`h-3.5 w-3.5 ${state.status === 'checking' ? 'animate-spin' : ''}`} />检查更新</button>
+      <button type="button" disabled={!desktop?.checkUpdate || busy || state.status === 'downloaded'} className="gs-toolbar-btn gs-toolbar-btn--accent px-3 py-2 text-xs disabled:cursor-not-allowed disabled:opacity-50" onClick={() => void action('check')}><RefreshCw className={`h-3.5 w-3.5 ${state.status === 'checking' ? 'animate-spin' : ''}`} />检查更新</button>
       {state.status === 'available' ? <button type="button" className="gs-toolbar-btn gs-toolbar-btn--accent text-xs" onClick={() => void action('download')}><Download className="h-3.5 w-3.5" />下载 v{state.version}</button> : null}
       {state.status === 'downloaded' ? <button type="button" className="gs-toolbar-btn gs-toolbar-btn--accent text-xs" onClick={() => void action('install')}>重启安装</button> : null}
     </div>

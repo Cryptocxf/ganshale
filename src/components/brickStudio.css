@@ -1,0 +1,16 @@
+.brick-page.brick-studio{--studio-bg:#f3f7f5;--studio-ink:#213c34;--studio-muted:#546e65;--studio-line:#b9cec4;position:relative;font-family:'Segoe UI','Microsoft YaHei',sans-serif}
+.brick-page.brick-studio[data-theme=dark]{--studio-bg:#0c1417;--studio-ink:#e5efea;--studio-muted:#abc4b9;--studio-line:#3b554d}
+.brick-page.brick-studio .brick-main{background:var(--studio-bg)!important;border:1px solid var(--studio-line);border-radius:20px;box-shadow:none;color:var(--studio-ink)}
+.brick-page.brick-studio .brick-art,.brick-page.brick-studio .brick-scroll{background:none!important;border:0;box-shadow:none}
+.brick-page.brick-studio .brick-main::before,.brick-page.brick-studio .brick-main::after,.brick-page.brick-studio .brick-art::before,.brick-page.brick-studio .brick-art::after{display:none}
+.brick-page.brick-studio .brick-header{background:transparent!important;border-color:var(--studio-line)!important;padding-top:32px}
+.brick-page.brick-studio .brick-heading-copy{border-color:var(--studio-line)!important}
+.brick-page.brick-studio :is(h1,.brick-wordmark,.brick-brand){color:var(--studio-ink)}
+.brick-page.brick-studio :is(.brick-heading-copy p,.brick-period-switch button,.brick-primary){color:var(--studio-muted)!important}
+.brick-page.brick-studio .brick-period-switch button[aria-pressed=true]{color:var(--studio-ink)!important;text-decoration:underline;text-underline-offset:8px}
+.brick-page.brick-studio .brick-story{background:var(--studio-bg)!important;color:var(--studio-ink);border:1px solid var(--studio-line);animation:none;box-shadow:0 12px 36px #0003}
+.brick-page.brick-studio .brick-story :is(h2,h3,p,small,span){color:inherit}
+.brick-theme-toggle{position:absolute;right:24px;top:8px;z-index:8;border:0;background:transparent;color:var(--studio-muted);font:11px 'Segoe UI','Microsoft YaHei',sans-serif;cursor:pointer;padding:4px 8px}
+.brick-page.brick-studio button:focus-visible{outline:2px solid #65baaa;outline-offset:3px}
+.brick-page.brick-studio[data-theme=dark] .brick-logo{background:#eff5f1;padding:4px;border-radius:8px}
+.brick-page.brick-studio .brick-theme-toggle{color:var(--studio-muted)!important}

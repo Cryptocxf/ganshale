@@ -1,7 +1,7 @@
 {
   "name": "ganshale",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "author": {
     "name": "Chen Xiaofeng"
   },
@@ -23,6 +23,7 @@
     "electron-updater": "^6.8.11",
     "exceljs": "^4.4.0",
     "lucide-react": "^1.14.0",
+    "nodemailer": "^10.6.1",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "react-markdown": "^10.1.0",
@@ -55,7 +56,7 @@
     "appId": "net.ganshale.desktop",
     "productName": "干啥了",
     "copyright": "Copyright © 2026 Chen Xiaofeng",
-    "artifactName": "${productName}-v${version}-2026-11-26-Setup.${ext}",
+    "artifactName": "${productName}-v${version}-2026-11-30-Setup.${ext}",
     "icon": "build/icon.ico",
     "directories": {
       "output": "release"

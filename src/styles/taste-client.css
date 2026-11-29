@@ -1,0 +1,59 @@
+/* Desktop utility adaptation of Taste: one system, equal edges, quiet feedback.
+   Existing skin tokens and all business controls remain authoritative. */
+html[data-skin='default'],html:not([data-skin]) {
+  --font-sans: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --font-display: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  --color-ganshale-page: #f3f5f4;
+  --color-ganshale-elevated: #edf2f0;
+  --color-ganshale-text: #202c29;
+  --color-ganshale-muted: #596963;
+  --color-ganshale-subtle: #6e7d76;
+  --color-ganshale-border: #dce4df;
+  --color-ganshale-accent: #23695a;
+  --gs-nav-active-bg: #235d50;
+  --gs-nav-active-shadow: none;
+  --gs-btn-accent-bg: #23695a;
+  --gs-btn-accent-hover-bg: #195344;
+  --gs-btn-accent-shadow: none;
+  --gs-card-radius: 16px;
+  --gs-card-border: #dce4df;
+  --gs-card-bg: #ffffff;
+  --gs-card-shadow: none;
+  --gs-card-hover-shadow: none;
+  --gs-chrome-bg: #fafcfb;
+  --gs-chrome-border: #dce4df;
+}
+.gs-app-bg .gs-chrome-header {backdrop-filter:none}
+.gs-app-bg .gs-nav-pill {border-radius:10px;min-height:38px;padding:8px 14px;font-size:13px;font-weight:500;letter-spacing:0}
+.gs-app-bg .gs-nav-pill span {font-weight:500}
+.gs-app-bg .gs-card {backdrop-filter:none;box-shadow:none}
+.gs-app-bg .gs-card:hover {box-shadow:none}
+.gs-app-bg .gs-toolbar-btn {border-radius:8px;box-shadow:none;letter-spacing:0}
+.gs-app-bg .gs-toolbar-btn--accent {box-shadow:none}
+.gs-app-bg .gs-dashboard-modal {border-radius:16px}
+.gs-app-bg :is(button,a,input,textarea,select):focus-visible {outline:2px solid var(--color-ganshale-accent);outline-offset:3px}
+.gs-app-bg .gs-collection-dot-live {animation:none}
+.gs-app-bg :is(.gs-hero-enter,.gs-page-enter) {animation:none}
+@media(min-width:1100px){
+  .gs-app-bg>.gs-chrome-header>div {padding-left:24px;padding-right:24px}
+  .gs-app-bg>.gs-chrome-header+div {padding-left:24px;padding-right:24px;padding-top:16px;padding-bottom:16px}
+}
+@media(prefers-reduced-motion:reduce){
+  .gs-app-bg .gs-nav-pill {transition:color .12s,background-color .12s;transform:none}
+  .gs-app-bg .brick-story {animation:none}
+}
+.gs-app-bg .gs-toolbar-btn {border-radius:9px;box-shadow:none;min-height:30px}
+.gs-app-bg .gs-card {backdrop-filter:none;box-shadow:none}
+.gs-app-bg .gs-card:hover {box-shadow:none}
+.gs-app-bg h1,.gs-app-bg h2,.gs-app-bg h3 {letter-spacing:-.02em}
+.gs-app-bg .gs-dashboard-modal {border-radius:18px}
+.gs-app-bg button:focus-visible,.gs-app-bg input:focus-visible,.gs-app-bg select:focus-visible,.gs-app-bg textarea:focus-visible {outline:2px solid var(--color-ganshale-accent);outline-offset:3px}
+.gs-app-bg .gs-collection-dot-live {animation:none}
+.gs-app-bg .gs-page-enter,.gs-app-bg .gs-hero-enter {animation:none}
+@media(prefers-reduced-motion:reduce){
+  .gs-app-bg *, .gs-app-bg *::before, .gs-app-bg *::after {animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+@media(min-width:1024px){
+  .gs-app-bg>.gs-chrome-header>div {padding-left:24px;padding-right:24px}
+  .gs-app-bg>div {padding-left:24px;padding-right:24px}
+}

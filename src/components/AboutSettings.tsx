@@ -18,13 +18,13 @@ export function AboutSettings() {
   const runtimeLabel = describeAppRuntime()
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <section className="rounded-xl border border-ganshale-border bg-ganshale-surface p-4 shadow-sm">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
         <div className="flex min-w-0 flex-1 items-start gap-3">
           <GanshaleLogoMark variant="app" size={72} className="rounded-xl" />
           <div className="min-w-0 flex-1 space-y-1">
-            <h3 className="font-display text-base font-bold text-ganshale-text">
+            <h3 className="gs-section-title">
               <BrandWordmark/>
             </h3>
             <p className="text-xs leading-relaxed text-ganshale-muted">{APP_TAGLINE}</p>

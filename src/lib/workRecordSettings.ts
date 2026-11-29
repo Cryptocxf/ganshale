@@ -17,6 +17,8 @@ export type WorkRecordSettings = {
   systemRecordPeriod: SystemRecordPeriodId
   /** 主窗口最小化后切换应用时的「小回顾」独立弹窗 */
   reflectPromptEnabled: boolean
+  /** 单段应用使用达到多少分钟后回顾；旧配置默认 10 分钟。 */
+  reflectPromptMinutes?: number
 }
 
 export const WORK_RECORD_SETTINGS_CHANGED_EVENT = 'ganshale-work-record-settings-changed'
@@ -70,11 +72,17 @@ export function isReflectPromptEnabled(settings: WorkRecordSettings): boolean {
   return settings.reflectPromptEnabled !== false
 }
 
+export function reflectPromptMinutes(settings: WorkRecordSettings): number {
+  const value=settings.reflectPromptMinutes
+  return typeof value==='number'&&Number.isFinite(value)?Math.min(180,Math.max(1,Math.round(value))):10
+}
+
 function defaultSettings(): WorkRecordSettings {
   return {
     aiAutoSummaryEnabled: true,
     systemRecordPeriod: '30m',
     reflectPromptEnabled: true,
+    reflectPromptMinutes: 10,
   }
 }
 
@@ -123,6 +131,7 @@ function parseStoredSettings(raw: string): WorkRecordSettings {
       aiAutoSummaryEnabled: false,
       systemRecordPeriod: normalizePeriodForEnabled(systemRecordPeriod, fallback.systemRecordPeriod),
       reflectPromptEnabled,
+      reflectPromptMinutes: reflectPromptMinutes(j as WorkRecordSettings),
     }
   }
 
@@ -133,6 +142,7 @@ function parseStoredSettings(raw: string): WorkRecordSettings {
       fallback.systemRecordPeriod,
     ),
     reflectPromptEnabled,
+    reflectPromptMinutes: reflectPromptMinutes(j as WorkRecordSettings),
   }
 }
 
@@ -199,7 +209,7 @@ export function saveWorkRecordSettings(settings: WorkRecordSettings): void {
 /** Electron 主进程小回顾开关与 localStorage 对齐 */
 export function syncReflectPromptEnabledToDesktop(settings: WorkRecordSettings): void {
   if (typeof window === 'undefined') return
-  void window.ganshaleDesktop?.setReflectPromptEnabled?.(isReflectPromptEnabled(settings))
+  void window.ganshaleDesktop?.setReflectPromptEnabled?.(isReflectPromptEnabled(settings),reflectPromptMinutes(settings)).catch(()=>{})
 }
 
 export function systemRecordIntervalMs(settings: WorkRecordSettings): number | null {

@@ -4,7 +4,6 @@ import { MonthlyDashboard } from './components/MonthlyDashboard'
 import { SettingsView } from './components/SettingsView'
 import { SplashScreen } from './components/brand/SplashScreen'
 import { AppChrome } from './components/shell/AppChrome'
-import { TodoDashboard } from './components/TodoDashboard'
 import { WeeklyDashboard } from './components/WeeklyDashboard'
 import { WindowDwellPrompt } from './components/WindowDwellPrompt'
 import { useGanshaleData } from './context/useGanshaleData'
@@ -13,20 +12,22 @@ import { markClientWorkSessionStart } from './lib/clientSessionClock'
 import { APP_WINDOW_TITLE } from './constants/brand'
 import type { NavKey } from './data/mock'
 import { isSettingsSection } from './data/mock'
-import { BrickDashboard } from './components/BrickDashboard'
+import { WorkCityDashboard as BrickDashboard } from './components/WorkCityDashboard'
+import { ExportSettings } from './components/ExportSettings'
 
 function isDesktopClient(): boolean {
   return typeof window !== 'undefined' && Boolean(window.ganshaleDesktop)
 }
 
 const pageTitle: Record<NavKey, string> = {
-  daily: '每日',
-  weekly: '每周',
-  monthly: '每月',
-  bricks: '工时汇总',
+  daily: '每日记录',
+  weekly: '每周记录',
+  monthly: '每月记录',
+  bricks: '总览',
+  exports: '导出内容',
   todos: '待办',
   settings: '设置',
-  models: '模型', prompts: '提示词', time: '时间', theme: '主题', about: '关于',
+  models: '模型配置', prompts: '提示词', time: '时间设置', theme: '主题配色', about: '关于我',
 }
 
 const OVERVIEW_NAV: NavKey[] = ['daily', 'weekly', 'monthly']
@@ -71,9 +72,9 @@ function ActivePage({
           <MonthlyPane onNavigate={onNavigate} />
         </div>
       ) : null}
-      {active === 'todos' ? <TodoDashboard /> : null}
       {active === 'settings' ? <SettingsView /> : null}
-      {isSettingsSection(active) ? <SettingsView key={active} sectionOverride={active}/> : null}
+      {isSettingsSection(active) && active !== 'exports' ? <SettingsView key={active} sectionOverride={active}/> : null}
+      {active === 'exports' ? <ExportSettings /> : null}
       {active === 'bricks' ? <BrickDashboard /> : null}
     </>
   )

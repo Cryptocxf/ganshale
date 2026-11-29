@@ -263,6 +263,7 @@ export function DailyDashboard() {
       </section>
 
       <WorkdayTimeline
+        day={day}
         ready={ready}
         patternsCount={patterns.length}
         liveSync={officeTimerLive}

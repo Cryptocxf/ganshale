@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Clock3 } from 'lucide-react'
+import { TrainFront } from 'lucide-react'
+import { TimeTrainCarriages } from './TimeTrainCarriages'
+import './timeTrain.css'
 import type { TimelineSeg } from '../lib/aggregations'
 import { hourHasTimelineActivity } from '../lib/workdayHourDetail'
 import {
@@ -15,13 +17,14 @@ import { WorkdayHoursControls } from './WorkdayHoursControls'
 import { DASHBOARD_SECTION_DESCRIPTIONS } from '../lib/dashboardSectionDescriptions'
 import { DashboardSectionTitle } from './DashboardSectionTitle'
 import { WorkdayHourDetailModal } from './WorkdayHourDetailModal'
+import { trainWheelCutoff } from '../lib/trainWheelTime'
 
 /** 全天记录范围 */
 export const TIMELINE_DAY_START_HOUR = 0
 export const TIMELINE_DAY_END_HOUR = 24
 /** 可见时间窗宽度（小时） */
-export const TIMELINE_VIEWPORT_HOURS = 16
-/** 窗口起始小时最大值：左端 0:00—16:00，右端 8:00—24:00 */
+export const TIMELINE_VIEWPORT_HOURS = 11
+/** 默认 8:00—19:00；起始小时可在 0—13 之间平移，覆盖全天。 */
 export const TIMELINE_WINDOW_MAX_START_HOUR =
   TIMELINE_DAY_END_HOUR - TIMELINE_VIEWPORT_HOURS
 
@@ -41,7 +44,7 @@ function clampWindowStart(hour: number): number {
   return Math.min(TIMELINE_WINDOW_MAX_START_HOUR, Math.max(TIMELINE_DAY_START_HOUR, Math.round(hour)))
 }
 
-/** 平移范围：左端 0:00，右端 24:00（对应起始小时 0—8） */
+/** 平移范围：左端 0:00，右端 24:00（对应起始小时 0—13） */
 function clampPanHours(hour: number): number {
   return Math.min(TIMELINE_WINDOW_MAX_START_HOUR, Math.max(TIMELINE_DAY_START_HOUR, hour))
 }
@@ -57,6 +60,7 @@ function easeOutCubic(t: number): number {
 }
 
 type WorkdayTimelineProps = {
+  day: Date
   ready: boolean
   patternsCount: number
   liveSync?: boolean
@@ -65,6 +69,7 @@ type WorkdayTimelineProps = {
 }
 
 export function WorkdayTimeline({
+  day,
   ready,
   patternsCount,
   liveSync = false,
@@ -72,6 +77,15 @@ export function WorkdayTimeline({
   timelineWorkday,
 }: WorkdayTimelineProps) {
   const [detailHour, setDetailHour] = useState<number | null>(null)
+  const [wheelNow, setWheelNow] = useState(() => new Date())
+  useEffect(() => {
+    const sync = () => setWheelNow(new Date())
+    const timer = window.setInterval(sync, 1000)
+    window.addEventListener('focus', sync)
+    document.addEventListener('visibilitychange', sync)
+    return () => { clearInterval(timer); window.removeEventListener('focus', sync); document.removeEventListener('visibilitychange', sync) }
+  }, [])
+  const wheelCutoff = trainWheelCutoff(day, wheelNow)
   const [panHours, setPanHours] = useState(TIMELINE_START_HOUR)
   const [dragging, setDragging] = useState(false)
   const [workHours, setWorkHours] = useState<WorkdayHoursSettings>(() => loadWorkdayHoursSettings())
@@ -125,6 +139,10 @@ export function WorkdayTimeline({
     }
     return map
   }, [timeline])
+
+  const hourMinutes = useMemo(() => new Map(Array.from({length:24},(_,hour) => [hour,
+    Math.min(60,Math.round(timelineWorkday.reduce((sum,seg)=>sum+Math.max(0,Math.min(seg.end,(hour+1)*60)-Math.max(seg.start,hour*60)),0)))
+  ])),[timelineWorkday])
 
   const viewEndMin = viewStartMin + VIEW_SPAN_MIN
   const workStartMinute = workdayStartMin(workHours)
@@ -253,21 +271,19 @@ export function WorkdayTimeline({
     [openHourDetail],
   )
 
-  const hasAnyData = timelineWorkday.length > 0
-
   return (
     <section
       className={[
-        DASHBOARD_TIMELINE_SECTION_CLASS.replace(
+        'time-train-section', DASHBOARD_TIMELINE_SECTION_CLASS.replace(
           'overflow-hidden',
           'overflow-x-visible overflow-y-hidden',
         ),
       ].join(' ')}
     >
-      <div className="mb-0.5 flex shrink-0 items-center justify-between gap-2">
+      <div className="time-train-header mb-0.5 flex shrink-0 items-center justify-between gap-2">
         <div className="min-w-0">
           <DashboardSectionTitle
-            icon={Clock3}
+            icon={TrainFront}
             description={DASHBOARD_SECTION_DESCRIPTIONS.dailyTimeline}
           >
             时间分布
@@ -277,7 +293,7 @@ export function WorkdayTimeline({
       </div>
 
       <div className="relative min-h-0 flex-1 overflow-hidden">
-        {!ready || !hasAnyData ? (
+        {!ready ? (
           <p className="flex h-full items-center justify-center px-2 text-center text-xs text-ganshale-muted">
             {!ready
               ? '加载中…'
@@ -300,7 +316,7 @@ export function WorkdayTimeline({
             >
               <div
                 className={[
-                  'overflow-hidden rounded-lg bg-ganshale-track/90 ring-1 ring-ganshale-border transition-[box-shadow,transform] duration-200',
+                  'time-train-viewport',
                   dragging
                     ? 'scale-[0.996] shadow-md ring-ganshale-text/15'
                     : 'shadow-sm',
@@ -310,8 +326,9 @@ export function WorkdayTimeline({
                   ref={trackRef}
                   role="group"
                   aria-label={`时间分布 ${snappedHour}:00 至 ${snappedHour + TIMELINE_VIEWPORT_HOURS}:00，拖动平移`}
-                  className="relative h-[2.1rem] w-full overflow-hidden bg-transparent sm:h-[2.45rem]"
+                  className="time-train-track relative"
                 >
+              <TimeTrainCarriages startHour={panClamped} span={TIMELINE_VIEWPORT_HOURS} activeHours={hourHasData} minutes={hourMinutes} wheelCutoff={wheelCutoff} onOpen={openHourDetail}/>
               {viewHourMarks.map((h) => {
                 const left = viewPct(h * 60, viewStartMin)
                 const isLast = h === markEndHour
@@ -372,7 +389,7 @@ export function WorkdayTimeline({
               })}
               </div>
             </div>
-            <div className="relative mt-1 h-[1.75rem] w-full shrink-0 sm:h-[1.875rem]">
+            <div className="time-train-ticks relative mt-1 h-[1.75rem] shrink-0 sm:h-[1.875rem]">
               {viewHourMarks.map((h) => {
                 const isFirst = h === markStartHour
                 const isLast = h === markEndHour

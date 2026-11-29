@@ -372,8 +372,8 @@
   /* 每周：每日工作时长柱状图区 */
   .gs-weekly-bar-plot {
     border: 1px solid var(--gs-weekly-plot-border, var(--color-ganshale-border));
-    background: var(--gs-weekly-plot-bg, var(--color-ganshale-elevated));
-    box-shadow: var(--gs-weekly-plot-inset, inset 0 1px 0 rgb(255 255 255 / 0.5));
+    background: transparent;
+    box-shadow: none;
   }
 
   .gs-weekly-bar-plot__grid {

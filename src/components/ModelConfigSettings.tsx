@@ -1,4 +1,5 @@
-import { Bot, Loader2 } from 'lucide-react'
+import { Loader2, Building2, Globe, KeyRound, Cpu } from 'lucide-react'
+import { SettingsHeaderActions } from './SettingsHeaderActions'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { expandLlmNetworkError } from '../lib/dailyReportChat'
 import { getLlmInvokeConfigForUser, isLlmConfigured } from '../lib/llmConfig'
@@ -18,7 +19,6 @@ import {
 
 import {
   SETTINGS_FIELD_LABEL_BLOCK_CLASS,
-  SETTINGS_PAGE_TITLE_CLASS,
 } from './dashboardLayout'
 
 const inputCls =
@@ -82,6 +82,11 @@ export function ModelConfigSettings() {
   const [note, setNote] = useState<string | null>(null)
   const [testing, setTesting] = useState(false)
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null)
+  useEffect(() => {
+    if (!note && !testResult) return
+    const timer = window.setTimeout(() => {setNote(null);setTestResult(null)},4000)
+    return () => window.clearTimeout(timer)
+  }, [note,testResult])
   const titleClickTimesRef = useRef<number[]>([])
 
   const onTitleSecretClick = useCallback(() => {
@@ -142,7 +147,6 @@ export function ModelConfigSettings() {
     setProviderId(guessLlmProviderPresetId(reloaded.baseUrl, reloaded.gatewayModelId))
     setNote('已保存')
     setTestResult(null)
-    window.setTimeout(() => setNote(null), 2000)
   }, [form, saved])
 
   const cancelDraft = useCallback(() => {
@@ -205,26 +209,13 @@ export function ModelConfigSettings() {
   }, [dirty])
 
   return (
-    <section className="rounded-xl border border-ganshale-border bg-ganshale-surface p-3.5 shadow-sm">
-      <h3 className={SETTINGS_PAGE_TITLE_CLASS}>
-        <Bot className="h-4 w-4 text-ganshale-accent" strokeWidth={1.6} />
-        <span
-          role="presentation"
-          className="cursor-default select-none"
-          onClick={onTitleSecretClick}
-        >
-          模型配置
-        </span>
-      </h3>
-
-      <p className="mt-1.5 text-[11px] leading-snug text-ganshale-muted">
-        使用你自己的网关配置。配置仅保存在本机，连续点击标题6次可显示本机已保存的配置。
-      </p>
+    <section className="model-config-content relative">
+      {(note || testResult) && <p key={note || testResult?.message} role={testResult?.ok === false ? 'alert' : 'status'} className={`model-feedback ${testResult?.ok === false ? 'model-feedback--error' : ''}`}>{note || testResult?.message}</p>}
 
       <div className="mt-3 max-w-lg space-y-4 text-xs">
         <div className="space-y-2">
-          <label htmlFor="llm-provider" className={SETTINGS_FIELD_LABEL_BLOCK_CLASS}>
-            供应商
+          <label htmlFor="llm-provider" onClick={onTitleSecretClick} className={`${SETTINGS_FIELD_LABEL_BLOCK_CLASS} model-field-heading`}>
+            <Building2 size={16} aria-hidden />供应商
           </label>
           <select
             id="llm-provider"
@@ -246,8 +237,8 @@ export function ModelConfigSettings() {
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="llm-base-url" className={SETTINGS_FIELD_LABEL_BLOCK_CLASS}>
-            网关地址
+          <label htmlFor="llm-base-url" className={`${SETTINGS_FIELD_LABEL_BLOCK_CLASS} model-field-heading`}>
+            <Globe size={16} aria-hidden />模型地址
           </label>
           <input
             id="llm-base-url"
@@ -270,8 +261,8 @@ export function ModelConfigSettings() {
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="llm-api-key" className={SETTINGS_FIELD_LABEL_BLOCK_CLASS}>
-            API Key
+          <label htmlFor="llm-api-key" className={`${SETTINGS_FIELD_LABEL_BLOCK_CLASS} model-field-heading`}>
+            <KeyRound size={16} aria-hidden />API Key
           </label>
           <input
             id="llm-api-key"
@@ -287,8 +278,8 @@ export function ModelConfigSettings() {
         </div>
 
         <div className="space-y-2">
-          <label htmlFor="llm-gateway-model" className={SETTINGS_FIELD_LABEL_BLOCK_CLASS}>
-            模型 ID
+          <label htmlFor="llm-gateway-model" className={`${SETTINGS_FIELD_LABEL_BLOCK_CLASS} model-field-heading`}>
+            <Cpu size={16} aria-hidden />模型 ID
           </label>
           {modelOptions.length ? <select
             id="llm-gateway-model"
@@ -305,8 +296,8 @@ export function ModelConfigSettings() {
             ) : null}
             {modelOptions.map((model) => <option key={model.id} value={model.id}>{model.id}</option>)}
           </select> : <input id="llm-gateway-model" type="text" value={form.gatewayModelId} className={inputCls} placeholder="填写模型 ID" onChange={(e) => { setRevealed(true); setForm((s) => ({ ...s, gatewayModelId: e.target.value })) }} />}
-          {modelOptions.length ? <div className="space-y-2 rounded-lg border border-ganshale-border bg-ganshale-page p-2.5">
-            {modelOptions.map((model) => (
+          {modelOptions.some((model) => model.id === form.gatewayModelId) ? <div className="space-y-2 py-2.5" aria-live="polite">
+            {modelOptions.filter((model) => model.id === form.gatewayModelId).map((model) => (
               <p key={model.id} className="text-[11px] leading-relaxed text-ganshale-muted">
                 <span className="font-mono font-semibold text-ganshale-text">{model.id}</span>：{model.description}
               </p>
@@ -318,7 +309,7 @@ export function ModelConfigSettings() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <SettingsHeaderActions>
           <button
             type="button"
             disabled={!dirty}
@@ -344,21 +335,8 @@ export function ModelConfigSettings() {
             {testing ? <Loader2 className="h-3.5 w-3.5 animate-spin" strokeWidth={2} /> : null}
             测试
           </button>
-          {note ? <span className="text-[11px] text-ganshale-muted">{note}</span> : null}
-        </div>
+        </SettingsHeaderActions>
 
-        {testResult ? (
-          <p
-            className={[
-              'whitespace-pre-wrap rounded-lg border px-2.5 py-1.5 text-[11px] leading-snug',
-              testResult.ok
-                ? 'border-emerald-200/80 bg-emerald-50/90 text-emerald-900'
-                : 'border-red-200/80 bg-red-50/90 text-red-900',
-            ].join(' ')}
-          >
-            {testResult.message}
-          </p>
-        ) : null}
       </div>
     </section>
   )

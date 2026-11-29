@@ -1,4 +1,4 @@
-import { ChevronDown } from 'lucide-react'
+import { ChevronDown, LogIn, LogOut } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -40,6 +40,7 @@ function HalfHourTimeSelect({
       list.current?.focus()
       requestAnimationFrame(() => list.current?.selectedOptions[0]?.scrollIntoView({block:'center'}))
     }}>
+      {optionKeyPrefix==='start'?<LogIn size={13} aria-hidden/>:<LogOut size={13} aria-hidden/>}
       <span>{optionKeyPrefix==='start'?'上班':'下班'}</span>
       <span className="text-[10px] tabular-nums text-ganshale-text">
         {formatWorkdayClock(hour, minute)}

@@ -2,6 +2,7 @@ import type { NavKey } from '../data/mock'
 
 const titles: Record<NavKey, { title: string; desc: string }> = {
   daily: { title: '', desc: '' },
+  exports: { title: '导出内容', desc: '' },
   models: {title:'模型配置',desc:''},
   prompts: {title:'提示词',desc:''},
   time: {title:'时间',desc:''},

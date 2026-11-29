@@ -118,6 +118,8 @@ html:not([data-skin]) .gs-card {
   backdrop-filter: none;
 }
 
+html[data-skin='dark'] .gs-theme-logo{filter:invert(1);background:#fff;border-radius:50%}
+
 /* —— 琥珀暮光 —— */
 html[data-skin='ember'],
 [data-skin='ember'].skin-preview-scene {

@@ -8,6 +8,9 @@ export type ObsidianReportSettings = {
   enabled: boolean
   vaultPath: string
   folderName: string
+  daily: boolean
+  weekly: boolean
+  monthly: boolean
 }
 
 const STORAGE_KEY = 'ganshale-obsidian-report-export-v1'
@@ -22,6 +25,7 @@ export function defaultObsidianReportSettings(): ObsidianReportSettings {
     enabled: true,
     vaultPath: DEFAULT_OBSIDIAN_VAULT_PATH,
     folderName: DEFAULT_OBSIDIAN_FOLDER_NAME,
+    daily:true,weekly:true,monthly:true,
   }
 }
 
@@ -39,9 +43,10 @@ export function loadObsidianReportSettings(): ObsidianReportSettings {
           ? o.vaultPath.trim()
           : d.vaultPath,
       folderName:
-        typeof o.folderName === 'string' && o.folderName.trim()
+        typeof o.folderName === 'string'
           ? o.folderName.trim()
           : d.folderName,
+      daily:o.daily!==false,weekly:o.weekly!==false,monthly:o.monthly!==false,
     }
   } catch {
     return defaultObsidianReportSettings()
@@ -66,12 +71,12 @@ export function buildObsidianReportRelativePath(
 ): string {
   const folder = folderName.replace(/\\/g, '/').replace(/^\/+|\/+$/g, '')
   if (kind === 'daily') {
-    return `${folder}/日报/${toYmdLocal(anchor)}.md`
+    return `${folder ? folder+'/' : ''}日报/${toYmdLocal(anchor)}.md`
   }
   if (kind === 'weekly') {
-    return `${folder}/周报/${toYmdLocal(anchor)}.md`
+    return `${folder ? folder+'/' : ''}周报/${toYmdLocal(anchor)}.md`
   }
-  return `${folder}/月报/${monthKeyFromAnchor(anchor)}.md`
+  return `${folder ? folder+'/' : ''}月报/${monthKeyFromAnchor(anchor)}.md`
 }
 
 function buildObsidianFrontmatter(kind: ObsidianReportKind, anchor: Date): string {
@@ -119,7 +124,7 @@ export async function syncReportToObsidian(
   markdownBody: string,
 ): Promise<ObsidianSyncResult> {
   const settings = loadObsidianReportSettings()
-  if (!settings.enabled) {
+  if (!settings.enabled || !settings[kind]) {
     return { ok: true, skipped: true }
   }
 

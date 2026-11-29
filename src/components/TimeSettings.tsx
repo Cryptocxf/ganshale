@@ -1,7 +1,7 @@
-import { ChevronDown, Clock } from 'lucide-react'
+import { ChevronDown, Calendar, CalendarRange, CalendarDays, LayoutGrid } from 'lucide-react'
+import { EnableOptions } from './EnableOptions'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import {
-  defaultReportScheduleSettings,
   HOUR_OPTIONS,
   loadReportScheduleSettings,
   MONTH_DAY_OPTIONS,
@@ -10,22 +10,13 @@ import {
   WEEKDAY_OPTIONS,
   type ReportScheduleSettings,
 } from '../lib/reportScheduleSettings'
-import {
-  defaultWorkRecordSettings,
-  loadWorkRecordSettings,
-  saveWorkRecordSettings,
-} from '../lib/workRecordSettings'
 import { WorkRecordGeneralSettings } from './WorkRecordGeneralSettings'
-import { ObsidianReportSettings } from './ObsidianReportSettings'
 import {
   SETTINGS_FIELD_LABEL_CLASS,
-  SETTINGS_PAGE_TITLE_CLASS,
 } from './dashboardLayout'
 
 const selectCls =
   'gs-field-input h-9 min-w-[5.5rem] shrink-0 appearance-none rounded-lg py-0 pl-2.5 pr-8 text-xs font-medium tabular-nums shadow-sm disabled:cursor-not-allowed disabled:opacity-50'
-const checkCls =
-  'h-3.5 w-3.5 rounded border-ganshale-border text-ganshale-text focus:ring-ganshale-text/20'
 
 function ScheduleOptionPanel({
   disabled,
@@ -39,8 +30,7 @@ function ScheduleOptionPanel({
   return (
     <div
       className={[
-        'rounded-lg border border-ganshale-border/80 px-3 py-3',
-        'bg-[color-mix(in_srgb,var(--color-ganshale-page)_50%,var(--color-ganshale-surface))]',
+        'time-schedule-options',
         disabled ? 'pointer-events-none opacity-45' : '',
         className ?? '',
       ].join(' ')}
@@ -62,19 +52,11 @@ function AutoReportScheduleRow({
   onCheckedChange: (checked: boolean) => void
   children: ReactNode
 }) {
+  const Icon = label.includes('日报') ? Calendar : label.includes('周报') ? CalendarRange : CalendarDays
   return (
-    <div className="flex flex-wrap items-start gap-x-4 gap-y-2 border-t border-ganshale-border pt-4">
-      <label
-        className={`flex shrink-0 cursor-pointer items-center gap-2 self-center whitespace-nowrap ${SETTINGS_FIELD_LABEL_CLASS}`}
-      >
-        <input
-          type="checkbox"
-          className={checkCls}
-          checked={checked}
-          onChange={(e) => onCheckedChange(e.target.checked)}
-        />
-        {label}
-      </label>
+    <div className="gs-card time-settings-row">
+      <h2 className={SETTINGS_FIELD_LABEL_CLASS}><Icon size={16} aria-hidden />{label}</h2>
+      <EnableOptions label={label} enabled={checked} onChange={onCheckedChange} />
       <ScheduleOptionPanel disabled={!checked} className="min-w-[12rem] flex-1">
         {children}
       </ScheduleOptionPanel>
@@ -146,40 +128,14 @@ export function TimeSettings() {
     saveReportScheduleSettings(next)
   }
 
-  const restoreDefaults = () => {
-    const reportDefaults = defaultReportScheduleSettings()
-    persistSchedule({
-      ...schedule,
-      dailyReportHour: reportDefaults.dailyReportHour,
-      dailyReportMinute: 0,
-      weeklyReportWeekday: reportDefaults.weeklyReportWeekday,
-      weeklyReportHour: reportDefaults.weeklyReportHour,
-      weeklyReportMinute: 0,
-      monthlyReportDayOfMonth: reportDefaults.monthlyReportDayOfMonth,
-      monthlyReportHour: reportDefaults.monthlyReportHour,
-      monthlyReportMinute: 0,
-    })
-    const workDefaults = defaultWorkRecordSettings()
-    const workCurrent = loadWorkRecordSettings()
-    saveWorkRecordSettings({
-      ...workCurrent,
-      systemRecordPeriod: workDefaults.systemRecordPeriod,
-      reflectPromptEnabled: workDefaults.reflectPromptEnabled,
-    })
-  }
 
   return (
-    <section className="w-full rounded-xl border border-ganshale-border bg-ganshale-surface py-4 pl-4 pr-[10px] shadow-sm">
-      <h3 className={SETTINGS_PAGE_TITLE_CLASS}>
-        <Clock className="h-4 w-4 text-ganshale-accent" strokeWidth={1.6} />
-        时间
-      </h3>
-
-      <div className="mt-5 space-y-4 text-xs">
+    <section className="time-settings time-settings-cards w-full">
+      <div className="time-card-grid text-xs">
         <WorkRecordGeneralSettings />
 
         <AutoReportScheduleRow
-          label="自动生成日报"
+          label="生成日报时间"
           checked={schedule.dailyReportAutoEnabled}
           onCheckedChange={(dailyReportAutoEnabled) =>
             persistSchedule({ ...schedule, dailyReportAutoEnabled })
@@ -207,7 +163,7 @@ export function TimeSettings() {
         </AutoReportScheduleRow>
 
         <AutoReportScheduleRow
-          label="自动生成周报"
+          label="生成周报时间"
           checked={schedule.weeklyReportAutoEnabled}
           onCheckedChange={(weeklyReportAutoEnabled) =>
             persistSchedule({ ...schedule, weeklyReportAutoEnabled })
@@ -245,7 +201,7 @@ export function TimeSettings() {
         </AutoReportScheduleRow>
 
         <AutoReportScheduleRow
-          label="自动生成月报"
+          label="生成月报时间"
           checked={schedule.monthlyReportAutoEnabled}
           onCheckedChange={(monthlyReportAutoEnabled) =>
             persistSchedule({ ...schedule, monthlyReportAutoEnabled })
@@ -255,7 +211,7 @@ export function TimeSettings() {
             <input type="checkbox" checked={Boolean(schedule.monthlyReportLastWorkdayAtTen)}
               disabled={!schedule.monthlyReportAutoEnabled}
               onChange={(event) => persistSchedule({ ...schedule, monthlyReportLastWorkdayAtTen: event.target.checked })} />
-            本月最后一个法定工作日上午十点
+            <span title="本月最后一个法定工作日上午十点">月末工作日10点</span>
           </label>
           {schedule.monthlyReportLastWorkdayAtTen ? <p className="mb-3 text-[10px] text-ganshale-subtle">优先使用此规则，替代下方自定义日期与时间。当前已内置中国大陆2026年节假日及调休；其他年份需更新日历后才会触发。客户端需运行且模型已配置。</p> : null}
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
@@ -289,17 +245,8 @@ export function TimeSettings() {
           </p>
         </AutoReportScheduleRow>
 
-        <ObsidianReportSettings />
+        <article className="gs-card time-reserved-card"><h2 className="gs-section-title"><LayoutGrid size={16} aria-hidden />保留卡片</h2><p className="text-xs text-ganshale-muted">为后续时间设置预留。</p></article>
 
-        <div className="border-t border-ganshale-border pt-4">
-          <button
-            type="button"
-            onClick={restoreDefaults}
-            className="rounded-lg border border-ganshale-border bg-ganshale-page px-3 py-1.5 text-xs font-medium text-ganshale-text transition hover:bg-ganshale-elevated"
-          >
-            恢复默认时间
-          </button>
-        </div>
       </div>
     </section>
   )

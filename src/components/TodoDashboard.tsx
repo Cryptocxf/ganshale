@@ -21,7 +21,7 @@ export function TodoDashboard() {
   )
 
   return (
-    <div className="todo-page flex min-h-0 flex-1 flex-col overflow-hidden bg-[var(--todo-page-bg)]">
+    <div className="todo-page flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-ganshale-border bg-[var(--todo-page-bg)] shadow-sm">
       <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-3 py-3 sm:px-4 sm:py-4">
         <TodoPageHeader
           onNew={() => setCreateOpen(true)}

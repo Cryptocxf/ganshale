@@ -28,6 +28,8 @@ prefetchMonthlyWindowEvents,
 type MonthlySummary,
 } from '../lib/monthlyWorktime'
 import { syncReportToObsidian } from '../lib/obsidianReportExport'
+import { syncReportToLocal } from '../lib/localReportExport'
+import { syncReportToMail } from '../lib/mailReportExport'
 import { startOfMonthLocal } from '../lib/timeutil'
 import { MonthlyReportContext,type MonthlyReportContextValue } from './MonthlyReportContext'
 
@@ -120,6 +122,8 @@ export function MonthlyReportProvider({ children }: { children: ReactNode }) {
         const normalized = normalizeMonthlyReportTitleDate(body, monthAnchor)
         setReportText(normalized)
         appendMonthlyReportHistory(monthAnchor, normalized)
+        void syncReportToLocal('monthly', monthAnchor, normalized)
+        void syncReportToMail('monthly', monthAnchor, normalized)
         void syncReportToObsidian('monthly', monthAnchor, normalized).then((res) => {
           if (!res.ok && !res.skipped) {
             console.warn('[ganshale] Obsidian 月报导出失败:', res.error)

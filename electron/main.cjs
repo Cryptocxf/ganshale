@@ -178,6 +178,8 @@ let reflectSegmentStartTs = 0
 let reflectLastTickMinimized = false
 /** 设置页「开启小回顾弹窗」；默认开启 */
 let reflectPromptEnabled = true
+const {normalizeReflectMinutes,shouldReflectForDuration}=require('./reflectPromptConfig.cjs')
+let reflectPromptMinutes = 10
 
 function isElectronShellApp(app) {
   const a = String(app ?? '')
@@ -359,7 +361,7 @@ function openReflectPrompt(mainWin, endedSession, durationSec) {
 }
 
 /**
- * 前台窗口切换时：若本段在前台停留 ≥10 分钟，且（当前最小化 或 上一 tick 最小化），则弹出温柔回顾。
+ * 前台窗口切换时：若本段达到用户设置的回顾时长，且（当前最小化 或 上一 tick 最小化），则弹出温柔回顾。
  * 时长从「成为该前台」起算，避免「先用了很久再最小化」被少算。
  * @param {import('electron').BrowserWindow | null} mainWin
  * @param {{ app: string; title: string; capturedAt: string; appPath?: string }} mapped
@@ -384,7 +386,7 @@ function handleReflectFocusTransition(mainWin, mapped, now) {
   const durationSec = Math.max(0, Math.round((now - reflectSegmentStartTs) / 1000))
   const ended = { ...reflectPrevForeground }
   const shouldAsk =
-    durationSec >= 600 &&
+    shouldReflectForDuration(durationSec,reflectPromptMinutes) &&
     !isGanshaleSelfWindow(ended.app, ended.title, ended.appPath) &&
     !isWindowsExplorerApp(ended.app) &&
     (minimized || reflectLastTickMinimized)
@@ -398,8 +400,9 @@ function handleReflectFocusTransition(mainWin, mapped, now) {
   reflectLastTickMinimized = minimized
 }
 
-ipcMain.handle('ganshale:set-reflect-prompt-enabled', (_event, enabled) => {
+ipcMain.handle('ganshale:set-reflect-prompt-enabled', (_event, enabled, minutes) => {
   reflectPromptEnabled = enabled !== false
+  reflectPromptMinutes = normalizeReflectMinutes(minutes)
   if (!reflectPromptEnabled) closeReflectPromptWindow()
   return { ok: true }
 })
@@ -1158,6 +1161,8 @@ ipcMain.handle('ganshale:export-brick-image', async (event) => {
   }
 })
 
+ipcMain.handle('ganshale:export-work-city-image',require('./workCityCapture.cjs').createWorkCityCaptureHandler(()=>mainBrowserWindow))
+
 ipcMain.handle('ganshale:get-download-path', async () => {
   try {
     return { ok: true, path: app.getPath('downloads') }
@@ -1246,6 +1251,33 @@ ipcMain.handle('ganshale:write-obsidian-report', async (_event, payload) => {
   }
 })
 
+ipcMain.handle('ganshale:get-mail-account',async(event)=>{
+  if(!mainBrowserWindow||event.sender!==mainBrowserWindow.webContents)return {ok:false,error:'无效窗口'}
+  try{
+    const stored=await require('./mailAccountStore.cjs').read(path.join(app.getPath('userData'),'mail-account.enc'),safeStorage)
+    return {ok:true,settings:stored?require('./mailAccountStore.cjs').validate(stored.settings):undefined,hasPassword:!!stored?.password}
+  }catch{return {ok:false,error:'读取邮箱配置失败，请检查本机加密存储'}}
+})
+ipcMain.handle('ganshale:save-mail-account',async(event,payload)=>{
+  if(!mainBrowserWindow||event.sender!==mainBrowserWindow.webContents)return {ok:false,error:'无效窗口'}
+  try{
+    return {ok:true,...await require('./mailAccountStore.cjs').save(path.join(app.getPath('userData'),'mail-account.enc'),safeStorage,payload)}
+  }catch(error){return {ok:false,error:String(error.message||'保存邮箱配置失败')}}
+})
+require('./localReportIpc.cjs').registerLocalReportIpc({ipcMain,dialog,getWindow:()=>mainBrowserWindow,getUserData:()=>app.getPath('userData')})
+const mailReportSender=require('./mailReportSender.cjs').createMailReportSender({getStored:()=>require('./mailAccountStore.cjs').read(path.join(app.getPath('userData'),'mail-account.enc'),safeStorage),getStatePath:()=>path.join(app.getPath('userData'),'mail-send-state.json')})
+ipcMain.handle('ganshale:send-mail-report',(event,payload)=>{
+  if(!mainBrowserWindow||event.sender!==mainBrowserWindow.webContents)return {ok:false,error:'无效窗口'}
+  return mailReportSender.send(payload)
+})
+ipcMain.handle('ganshale:verify-mail-account',(event)=>{
+  if(!mainBrowserWindow||event.sender!==mainBrowserWindow.webContents)return {ok:false,error:'无效窗口'}
+  return mailReportSender.verify()
+})
+ipcMain.handle('ganshale:pause-mail-export',async event=>{
+  if(!mainBrowserWindow||event.sender!==mainBrowserWindow.webContents)return {ok:false,error:'无效窗口'}
+  try{await require('./mailAccountStore.cjs').pause(path.join(app.getPath('userData'),'mail-account.enc'),safeStorage);return {ok:true}}catch{return {ok:false,error:'关闭邮箱导出失败，请重试。'}}
+})
 ipcMain.handle('ganshale:title-bar-colors',(event,color,symbolColor)=>{
   if(!mainBrowserWindow||event.sender!==mainBrowserWindow.webContents)return false
   if(![color,symbolColor].every(value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value)))return false

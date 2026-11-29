@@ -200,7 +200,7 @@ export const APP_CHROME_INSET_X_DEFAULT = APP_CHROME_INSET_X_COMPACT
 
 /** 设置页：区块主标题（如「提示词」「时间」「能力范围」） */
 export const SETTINGS_PAGE_TITLE_CLASS =
-  'flex items-center gap-2 text-base font-semibold text-ganshale-text'
+  'gs-section-title'
 
 /** 设置页：左侧导航栏 */
 export const SETTINGS_NAV_PANEL_CLASS =
@@ -215,8 +215,8 @@ export const SETTINGS_SHELL_CLASS =
   'flex min-h-0 flex-1 flex-row overflow-hidden rounded-xl border border-ganshale-border bg-ganshale-surface shadow-sm'
 
 /** 设置页：字段/分组小标题（如「网关地址」「AI 自动总结」） */
-export const SETTINGS_FIELD_LABEL_CLASS = 'text-sm font-semibold text-ganshale-text'
+export const SETTINGS_FIELD_LABEL_CLASS = 'gs-section-title'
 
 /** 设置页：独占一行、位于输入框上方的小标题 */
 export const SETTINGS_FIELD_LABEL_BLOCK_CLASS =
-  'block text-sm font-semibold text-ganshale-text'
+  'gs-section-title'

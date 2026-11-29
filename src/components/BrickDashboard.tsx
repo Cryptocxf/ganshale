@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { getEventsInRange } from '../lib/idbStore'
 import { loadMonitoredAppPatterns } from '../lib/monitoredAppsStore'
 import { loadWorkRecords, WORK_RECORDS_UPDATED_EVENT } from '../lib/workRecordStore'
@@ -8,8 +8,9 @@ import { AppBrandIcon } from './AppBrandIcon'
 import { brandIconUrl, bundledAppIconUrl, chartColorFromMap, chartColorMapForApps } from '../lib/appBrandIcons'
 import { brickAppIdentity } from '../lib/brickAppPresentation'
 import './brickDashboard.css'
-import { BrandWordmark } from './brand/BrandWordmark'
-import { CalendarDays, Clock3, Layers, BookOpen, FileText, ChartBar } from 'lucide-react'
+import { CalendarDays, Clock3, Layers, BookOpen, FileText, ChartBar, Download, Trophy } from 'lucide-react'
+import { SettingsHeaderActions } from './SettingsHeaderActions'
+import { brickHighlights } from '../lib/brickHighlights'
 import { buildBrickColumns } from '../lib/brickChart'
 import { copyBrickCanvas } from '../lib/brickClipboard'
 import { brickRestDay } from '../lib/brickRestDay'
@@ -92,10 +93,18 @@ export function BrickDashboard() {
       const {width,height}=node.getBoundingClientRect();if(width<1||height<1)return
       const density=Math.min(2,window.devicePixelRatio||1)
       node.width=Math.round(width*density);node.height=Math.round(height*density);ctx.setTransform(density,0,0,density,0,0)
-      hits.current=drawBrickTower(ctx,days,assets,{x:0,y:0,w:width,h:height},mode,selected,true)
+      const style=getComputedStyle(node)
+      hits.current=drawBrickTower(ctx,days,assets,{x:0,y:0,w:width,h:height},mode,selected,true,true,{
+        fontFamily:style.fontFamily,text:style.color,
+        accent:style.getPropertyValue('--color-ganshale-accent').trim()||style.color,
+        holiday:document.documentElement.dataset.skin==='dark'?'#fda4af':'#dc2626',
+      })
     }
     const observer=new ResizeObserver(draw);observer.observe(node);draw()
-    return ()=>observer.disconnect()
+    const themeObserver=new MutationObserver(draw)
+    themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-skin','style','class']})
+    document.fonts.addEventListener('loadingdone',draw)
+    return ()=>{observer.disconnect();themeObserver.disconnect();document.fonts.removeEventListener('loadingdone',draw)}
   },[days,assets,mode,selected])
   const exportImage=async(target:'download'|'clipboard'='download')=>{
     const ratio='16:9' as const
@@ -123,12 +132,23 @@ export function BrickDashboard() {
   }
   const selectPeriod=(next:'month'|'year')=>{cache.delete(`${next}:${year}:${month}`);setSelected('');setMode(next);refresh(n=>n+1)}
   const nextBackground=()=>{setBackgroundIndex(index=>(index+1)%BRICK_BACKGROUNDS.length)}
-  return <div className="brick-page brick-immersive">
+  return <div className="brick-page brick-immersive brick-refined">
+    <SettingsHeaderActions><button aria-busy={exporting} disabled={exporting||loading||!assets||loaded.key!==key} onClick={()=>void exportImage()}><Download size={15} aria-hidden />{exporting?'生成中…':'下载图片'}</button></SettingsHeaderActions>
 
     {copyNote&&<p className="brick-copy-note" role="status">{copyNote}</p>}{error&&<p role="alert">{error}</p>}{(loading||loaded.key!==key)&&<p role="status">正在按月读取记录…</p>}
-<main className="brick-main" data-story-open={Boolean(chosen)} data-scene={background.id} style={{backgroundImage:`url("${base}${background.file}")`,'--brick-stage-texture':`url("${base}${background.file}")`} as CSSProperties}>    <header className="brick-header"><div className="brick-brand"><img className="brick-logo" src={logoUrl} alt="干啥了 logo"/><BrandWordmark/></div><div className="brick-heading-copy"><h1>我搬砖，也能盖出点名堂</h1><p>每一天的投入，都有一块属于自己的位置。</p></div>
+<main className="brick-main" data-story-open={Boolean(chosen)} data-scene={background.id}>
+    <div className="brick-refined-metrics">
+      <div><span>累计投入</span><p><strong>{(stats.total/3600).toFixed(1).replace(/\.0$/,'')}</strong><small>小时</small></p></div>
+      <div><span>记录天数</span><p><strong>{days.length}</strong><small>天</small></p></div>
+      <div><span>日均投入</span><p className="brick-average-value">{brickHours(stats.average)}</p></div>
+    </div>
+    <aside className="brick-refined-highlights" aria-label={mode==='month'?'本月之最':'本年之最'}>
+      <h2><Trophy size={16} aria-hidden />{mode==='month'?'本月之最':'本年之最'}</h2>
+      {brickHighlights(days,mode).map(item=><div key={item.label}><span>{item.label}</span><strong>{item.value}</strong><small>{item.detail}</small></div>)}
+    </aside>
+    <header className="brick-header"><div className="brick-refined-heading"><h2><CalendarDays size={17} aria-hidden />{period}</h2><p>每一份投入，累积成看得见的进步。</p></div>
 
-<div className="brick-toolbar"><div className="brick-period-switch" aria-label="记录周期"><button aria-pressed={mode==='month'} onClick={()=>selectPeriod('month')}>本月</button><button aria-pressed={mode==='year'} onClick={()=>selectPeriod('year')}>本年</button></div><div className="brick-download"><button className="brick-primary gs-toolbar-btn gs-toolbar-btn--accent" aria-busy={exporting} disabled={exporting||loading||!assets||loaded.key!==key} onClick={()=>void exportImage()}>下载图片</button></div></div>
+<div className="brick-toolbar"><div className="brick-period-switch" aria-label="记录周期"><button aria-pressed={mode==='month'} onClick={()=>selectPeriod('month')}>本月</button><button aria-pressed={mode==='year'} onClick={()=>selectPeriod('year')}>本年</button></div></div>
     </header><section ref={stage} className="brick-art" data-background={background.id} tabIndex={0} aria-label={`造型展示区，当前背景：${background.name}`} title="左键点击空白切换背景，右键复制图片" onClick={event=>{if(!(event.target as HTMLElement).closest('button'))nextBackground()}} onContextMenu={event=>{event.preventDefault();void exportImage('clipboard')}} onKeyDown={event=>{if(event.target===event.currentTarget&&(event.key==='Enter'||event.key===' ')){event.preventDefault();nextBackground()}if(event.target===event.currentTarget&&(event.key==='ContextMenu'||(event.shiftKey&&event.key==='F10'))){event.preventDefault();void exportImage('clipboard')}}}><div className="brick-scroll"><canvas ref={canvas} aria-label="工时砖块柱状图，点击砖块查看故事，再点同一块关闭" onClick={e=>{const box=e.currentTarget.getBoundingClientRect(),x=e.clientX-box.left,y=e.clientY-box.top;const hit=hits.current.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h);if(hit){e.stopPropagation();setSelected(current=>current===hit.id?'':hit.id)}}}/></div><div className="brick-accessible">{bricks.map(brick=><button key={brick.id} aria-pressed={selected===brick.id} onClick={()=>setSelected(current=>current===brick.id?'':brick.id)}>{brick.day.date} · {mode==='month'?`第${brick.unit}块，${brickDuration(brick.seconds)}`:'每日记录砖'} · {brickRestDay(brick.day.date).label}</button>)}</div></section>
 {chosen&&<aside className="brick-story" data-rest-kind={chosenRest?.kind} aria-label="这块砖的故事"><h2><BookOpen aria-hidden size={21}/>这块砖的故事</h2>{chosen?<><div className="brick-story-overview"><div className="brick-story-art"><BrickSprite className="brick-specimen" /></div><div className="brick-story-facts"><p><CalendarDays aria-hidden size={15}/><time dateTime={chosen.date}>{chosen.date.slice(5).replace('-','月')}日</time></p><p><Clock3 aria-hidden size={15}/><span>工作 {brickHours(chosen.seconds)}</span></p><p className="brick-grade"><Layers aria-hidden size={14}/><span>{mode==='month'?`第${selectedBrick?.unit}块 · ${brickHours(selectedBrick?.seconds??0)}`:'每日记录砖 · 实心砖'}</span></p><p className="brick-saying-copy">{chosenRest?.story?<span className="brick-rest-message"><b>{chosenRest.label}</b>{chosenRest.story}</span>:mode==='month'?'同一天的小时砖，共用当天工作故事。':'一天一块，记录这一年的投入。'}</p></div></div><h3 className="brick-summary-title"><FileText aria-hidden size={18}/>工作总结</h3><p className="brick-summary">{chosen.summary||'当天暂无已保存的工作总结。'}</p><h3><ChartBar aria-hidden size={18}/>应用使用排行 <small>当日</small></h3><AppBars apps={chosen.apps}/></>:<p className="brick-empty-copy">记录一天，留下一块砖的故事。</p>}
       </aside>}

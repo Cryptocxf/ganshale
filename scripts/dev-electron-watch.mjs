@@ -6,9 +6,12 @@ import { spawn } from 'node:child_process'
 import { watch } from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createRequire } from 'node:module'
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 const electronDir = path.join(root, 'electron')
+const require = createRequire(import.meta.url)
+const electronBinary = require('electron')
 
 /** @type {import('node:child_process').ChildProcess | null} */
 let child = null
@@ -21,15 +24,18 @@ function startElectron() {
   // through makes electron.exe run as plain Node, so `require('electron').app`
   // is undefined and the desktop app exits before tracking can start.
   delete electronEnv.ELECTRON_RUN_AS_NODE
-  child = spawn('npx', ['electron', '.'], {
+  child = spawn(electronBinary, ['.'], {
     cwd: root,
     stdio: 'inherit',
     env: electronEnv,
-    shell: true,
+    windowsHide: true,
   })
   child.on('exit', (code) => {
     child = null
-    if (!intentionalExit) process.exit(code ?? 0)
+    if (intentionalExit) {
+      intentionalExit = false
+      startElectron()
+    } else process.exit(code ?? 0)
   })
 }
 
@@ -40,10 +46,6 @@ function restartElectron(reason) {
     intentionalExit = true
     if (child && !child.killed) {
       child.kill('SIGTERM')
-      setTimeout(() => {
-        intentionalExit = false
-        startElectron()
-      }, 400)
     } else {
       intentionalExit = false
       startElectron()

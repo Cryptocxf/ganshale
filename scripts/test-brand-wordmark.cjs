@@ -94,7 +94,7 @@ app.whenReady().then(async()=>{
   fs.writeFileSync(path.join(root,'.private','brick-chart-export-month.png'),nativeImage.createFromDataURL(monthly).toPNG())
   if(process.env.GANSHALE_CAPTURE_ALL==='1'){
     const out=path.join(root,'.private','taste-previews');fs.mkdirSync(out,{recursive:true})
-    for(const [label,name]of [['每日','daily'],['每周','weekly'],['每月','monthly'],['待办','todos'],['模型','settings'],['提示词','prompts'],['时间','time'],['主题','theme'],['关于','about'],['工时汇总','bricks']]){
+    for(const [label,name]of [['每日','daily'],['每周','weekly'],['每月','monthly'],['模型','settings'],['提示词','prompts'],['时间','time'],['主题','theme'],['关于','about'],['工时汇总','bricks']]){
       await win.webContents.executeJavaScript(`([...document.querySelectorAll('nav[aria-label="主导航"] button')].find(b=>b.textContent===${JSON.stringify(label)})).click()`)
       await wait(900)
       fs.writeFileSync(path.join(out,name+'.png'),(await capture()).toPNG())
@@ -168,6 +168,20 @@ app.whenReady().then(async()=>{
     await win.webContents.executeJavaScript(`document.querySelector('.workday-time-popup:popover-open').hidePopover()`)
   }
   console.log('PASS: start/end text triggers compact time dropdown')
+  assert.ok(await win.webContents.executeJavaScript(`![...document.querySelectorAll('nav button')].some(b=>b.getAttribute('aria-label')==='待办')`),'standalone todo navigation removed')
+  await win.webContents.executeJavaScript(`(()=>{const d=new Date(),ymd=x=>x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');const item={title:'顶栏测试',priority:3,tags:['work'],completedAt:null,deadlineAt:null,reminderAt:null,reminderFiredAt:null,createdAt:d.toISOString()};localStorage.setItem('ganshale-todos-v2',JSON.stringify([{...item,id:'titlebar-today',scheduledDate:ymd(d)},{...item,id:'titlebar-next-year',scheduledDate:ymd(new Date(d.getFullYear()+1,0,1))}]));window.dispatchEvent(new Event('ganshale-todos-updated'))})()`)
+  await wait(100)
+  assert.deepEqual(await win.webContents.executeJavaScript(`[...document.querySelectorAll('.title-todo-count')].map(e=>e.textContent)`),['1','1','1','1','1'])
+  await win.webContents.executeJavaScript(`document.querySelector('.title-todos-main').click()`)
+  await wait(100)
+  assert.equal(await win.webContents.executeJavaScript(`document.querySelectorAll('.title-todo-panel li').length`),2)
+  await win.webContents.executeJavaScript(`document.querySelector('.title-todo-period').click()`)
+  await wait(100)
+  assert.equal(await win.webContents.executeJavaScript(`document.querySelectorAll('.title-todo-panel li').length`),1)
+  await win.webContents.executeJavaScript(`document.querySelector('button[aria-label="添加待办"]').click()`)
+  await wait(100)
+  assert.ok(await win.webContents.executeJavaScript(`!!document.querySelector('.title-todo-create textarea,.title-todo-create input')`),'original create form embeds in popover')
+  console.log('PASS: titlebar todo counts, all/day filtering and inline original create form')
   app.quit()
 }).catch(error=>{console.error(error.stack||error);require('electron').app.exit(1)})
 

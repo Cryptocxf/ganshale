@@ -8,7 +8,7 @@ import { GS_FIELD_INPUT_MD_CLASS, GS_MODAL_HEADER_DIVIDER_CLASS } from '../dashb
 import { DashboardModalRoot } from '../DashboardModalRoot'
 import { TodoStarRating } from './TodoStarRating'
 
-export function TodoCreateModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+export function TodoCreateModal({ open, onClose, embedded = false }: { open: boolean; onClose: () => void; embedded?: boolean }) {
   const [title, setTitle] = useState('')
   const [priority, setPriority] = useState<TodoPriorityLevel>(3)
   const [tags, setTags] = useState<TodoTagId[]>(['work'])
@@ -66,14 +66,7 @@ export function TodoCreateModal({ open, onClose }: { open: boolean; onClose: () 
 
   if (!open) return null
 
-  return (
-    <DashboardModalRoot
-      open
-      onClose={handleClose}
-      zIndex={90}
-      labelledBy="todo-create-title"
-      dialogClassName="w-full max-w-md"
-    >
+  const content = <>
       <div className={`flex items-center justify-between px-4 py-3 ${GS_MODAL_HEADER_DIVIDER_CLASS}`}>
         <h2 id="todo-create-title" className="text-sm font-semibold text-ganshale-text">
           新建任务
@@ -203,6 +196,6 @@ export function TodoCreateModal({ open, onClose }: { open: boolean; onClose: () 
           创建
         </button>
       </div>
-    </DashboardModalRoot>
-  )
+    </>
+  return embedded ? <div className="title-todo-create">{content}</div> : <DashboardModalRoot open onClose={handleClose} zIndex={90} labelledBy="todo-create-title" dialogClassName="w-full max-w-md">{content}</DashboardModalRoot>
 }

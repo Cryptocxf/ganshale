@@ -1,0 +1,28 @@
+.gs-card-focus-layout{position:relative;display:grid!important;grid-template-columns:repeat(var(--card-focus-count),minmax(230px,1fr));grid-template-rows:minmax(0,1fr) clamp(170px,28vh,230px);gap:16px!important;height:var(--card-focus-height)!important;min-height:0!important;overflow-x:auto;overflow-y:hidden;align-content:stretch;padding-bottom:4px;scrollbar-width:thin;scrollbar-color:var(--color-ganshale-border) transparent}
+.gs-card-focus-layout .gs-focus-flatten{display:contents!important}
+.gs-card-focus-layout .gs-focus-ignore{display:none!important}
+.gs-drawer-layout .gs-card-focus-layout .gs-card.gs-focus-main{grid-row:1;grid-column:1/-1;position:sticky!important;left:0;top:0;align-self:stretch;width:var(--card-focus-width)!important;max-width:var(--card-focus-width)!important;min-width:0!important;height:100%!important;min-height:0!important;max-height:none!important;transform:none;zoom:1;overflow:hidden;transform-origin:0 0;z-index:2}
+.gs-drawer-layout .gs-card-focus-layout .gs-card.gs-focus-thumbnail{grid-row:2;grid-column:var(--card-focus-column);position:relative!important;min-width:0!important;width:auto!important;height:calc(clamp(170px,28vh,230px)/.5)!important;min-height:0!important;max-height:none!important;zoom:.5;overflow:hidden!important;transform:none;transform-origin:0 0;cursor:pointer;opacity:.9;z-index:1}
+.gs-card-focus-layout .gs-focus-thumbnail>*{pointer-events:none}
+.gs-drawer-layout .gs-card-focus-layout .gs-card.gs-focus-thumbnail:hover{opacity:1;transform:none}
+.gs-card-focus-layout .gs-focus-thumbnail:focus-visible{outline:3px solid var(--color-ganshale-accent)!important;outline-offset:-3px}
+.gs-card-focus-layout .gs-focus-main.time-train-section .time-train-viewport{height:clamp(80px,24vh,230px)}
+.gs-card-focus-layout .gs-focus-main .gs-section-title{font-size:17px}
+.gs-card-focus-layout .gs-focus-main .category-pie-preview{max-width:900px;margin-inline:auto;grid-template-columns:minmax(0,1fr) minmax(150px,.4fr);gap:24px}
+.gs-card-focus-layout .gs-focus-main .category-pie-preview-ring svg{width:min(32vw,360px);height:min(32vw,360px);max-height:50vh;max-width:100%}
+.gs-card-focus-layout .gs-focus-main .gs-duration-num{font-size:clamp(38px,6vw,76px)}
+.gs-timeline-expanded .daily-top-grid{flex:1.65;min-height:135px;max-height:28vh}
+.gs-timeline-expanded .daily-bottom-grid{flex:1.5;min-height:100px;max-height:25vh}
+.gs-timeline-expanded .time-train-section{flex:3.8;min-height:230px!important;max-height:none}
+.gs-timeline-expanded .time-train-section .time-train-viewport{height:clamp(105px,20vh,195px)}
+.gs-timeline-expanded .time-train-section>.relative>.flex{justify-content:center}
+.gs-timeline-expanded .time-train-section .gs-section-title{font-size:17px}
+.gs-timeline-expanded .time-train-ticks> :is(button,span){font-size:14px}
+.gs-timeline-expanded .time-train-ticks>*>span:last-child:not(:first-child){font-size:11px}
+.gs-timeline-expanded .time-train-section [aria-label="应用图例"]{max-height:40px;overflow:auto;margin-top:6px}
+.gs-timeline-expanded .time-train-section [aria-label="应用图例"] span{font-size:12px}
+.gs-timeline-expanded [aria-label="上下班时间设定"] :is(button,span){font-size:12px}
+.gs-timeline-expanded .time-train-window{padding-bottom:18px}
+.gs-timeline-expanded .time-train-activity{display:block;position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:10px;line-height:15px;color:var(--color-ganshale-muted)}
+@media(prefers-reduced-motion:no-preference){[data-overview-cards=true] :is(.daily-top-grid,.daily-bottom-grid,.time-train-section){transition:flex-grow .3s ease,max-height .3s ease}}
+@media(max-height:650px){.gs-card-focus-layout{grid-template-rows:minmax(0,1fr) 140px}.gs-drawer-layout .gs-card-focus-layout .gs-card.gs-focus-thumbnail{height:280px!important;min-height:0!important;max-height:none!important}}
