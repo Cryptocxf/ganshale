@@ -1,0 +1,149 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.0.8",
+  "base_commit_sha": "498e86a1f5599e7b93cdd0833d7af054adef1217",
+  "prompts": {
+    "2be409d5e43d44a4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019fcabb-a62a-7a40-b143-cda6c10314a7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "chenxiaofeng <chenxiaofeng@cmhi.chinamobile.com>",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 126,
+      "overriden_lines": 0
+    },
+    "39f66ec542c0e647": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019fcac0-440b-7781-83d5-7a7e57b289df",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "chenxiaofeng <chenxiaofeng@cmhi.chinamobile.com>",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 12,
+      "overriden_lines": 0
+    },
+    "8edfc302c22171ef": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019fc69a-d0e9-7563-82d1-3a7185504df6",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "chenxiaofeng <chenxiaofeng@cmhi.chinamobile.com>",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 555,
+      "overriden_lines": 0
+    },
+    "a940d6cd96470661": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a0190f-41e1-71a2-a8f1-331b80642efc",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "chenxiaofeng <chenxiaofeng@cmhi.chinamobile.com>",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 7,
+      "overriden_lines": 0
+    }
+  },
+  "commit_stats": {
+    "git_diff_added_lines": 132,
+    "git_diff_deleted_lines": 10,
+    "ai_additions": 0,
+    "ai_accepted": 0,
+    "BYMC": 132,
+    "mixed_additions": 0,
+    "BYAC": 0,
+    "BYRC": 0,
+    "per_file": {
+      "docs/release-check-v2.2.1.md": {
+        "BYMC": [
+          "1-12"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "docs/release-v2.2.1.md": {
+        "BYMC": [
+          "1-16"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "package.json": {
+        "BYMC": [
+          "4"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/check-work-city-backgrounds.cjs": {
+        "BYMC": [
+          "1-31"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/check-work-city.cjs": {
+        "BYMC": [
+          "52-55"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/verify-release.cjs": {
+        "BYMC": [
+          "20"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/WorkCityDashboard.tsx": {
+        "BYMC": [
+          "17",
+          "55",
+          "57-65",
+          "141",
+          "208"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityBackground.ts": {
+        "BYMC": [
+          "1-49"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityPalette.ts": {
+        "BYMC": [
+          "13-15"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityPanorama.ts": {
+        "BYMC": [
+          "8",
+          "14"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      }
+    }
+  },
+  "commit_timestamp": 1796003333,
+  "requirement_id": ""
+}
