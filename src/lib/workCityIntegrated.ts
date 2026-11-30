@@ -33,7 +33,6 @@ export function drawIntegratedCity(ctx:CanvasRenderingContext2D,o:CityOptions):C
   for(const day of days)totals.set(day.date,(totals.get(day.date)??0)+day.seconds)
   ctx.save()
   if(!o.baseAlreadyDrawn){
-    if(o.dark)ctx.filter='brightness(.7) saturate(.8)'
     const crop=cityPanoramaCrop(o.integratedCity)
     ctx.drawImage(o.integratedCity,crop.x,0,crop.width,crop.height,offsetX,offsetY,width*zoom,height*zoom);ctx.filter='none'
   }

@@ -1,0 +1,31 @@
+const {app,BrowserWindow}=require('electron')
+const fs=require('node:fs'),path=require('node:path'),os=require('node:os'),assert=require('node:assert/strict')
+const directory=fs.mkdtempSync(path.join(os.tmpdir(),'city-themes-'))
+app.setPath('userData',directory);app.disableHardwareAcceleration()
+app.whenReady().then(async()=>{
+ const win=new BrowserWindow({show:false,width:1480,height:900,webPreferences:{offscreen:true,backgroundThrottling:false}})
+ const run=s=>win.webContents.executeJavaScript(s)
+ const wait=async expr=>{for(let n=0;n<200;n++){if(await run(expr))return;await new Promise(r=>setTimeout(r,100))}throw Error(expr)}
+ await win.loadFile(path.resolve('dist/index.html'))
+ await wait("!!document.querySelector('button[aria-label=总览]')")
+ await run("document.querySelector('button[aria-label=总览]').click()")
+ const colors=[]
+ for(const skin of ['forest','default','ember','minimal','dark','aurora','ocean','paper','sakura','neon','sunset','lavender']){
+  await run(`document.documentElement.dataset.skin=${JSON.stringify(skin)}`)
+  await wait(`document.querySelector('.work-city-page')?.dataset.backgroundTheme===${JSON.stringify(skin)}&&!document.querySelector('.work-city-loading')`)
+  await new Promise(r=>setTimeout(r,250))
+  colors.push(await run("Array.from(document.querySelector('.work-city-canvas').getContext('2d').getImageData(10,10,1,1).data).join(',')"))
+  assert.equal(await run("document.querySelectorAll('.work-city-accessible button').length"),12)
+  if(['forest','dark','sunset'].includes(skin))fs.writeFileSync(path.join(directory,skin+'.png'),(await win.webContents.capturePage()).toPNG())
+ }
+ assert.equal(new Set(colors).size,12,'All themes must have distinct backgrounds')
+ await run("document.querySelector('.work-city-accessible button').click()")
+ await wait("!!document.querySelector('[data-mode=month]')&&!document.querySelector('.work-city-loading')")
+ assert.equal(await run("document.querySelectorAll('.work-city-accessible button').length"),31)
+ await run("document.documentElement.dataset.skin='sunset'")
+ await wait("document.querySelector('.work-city-page')?.dataset.backgroundTheme==='sunset'&&!document.querySelector('.work-city-loading')")
+ await new Promise(r=>setTimeout(r,300))
+ fs.writeFileSync(path.join(directory,'month-sunset.png'),(await win.webContents.capturePage()).toPNG())
+ console.log('PASS: twelve unique backgrounds, twelve month entries unchanged, month switching and backgrounds.',directory)
+ app.exit(0)
+}).catch(e=>{console.error(e);app.exit(1)})

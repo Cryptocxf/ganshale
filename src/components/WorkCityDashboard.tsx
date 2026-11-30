@@ -14,6 +14,7 @@ import { cityPalette } from '../lib/workCityPalette'
 import { drawWorkCityYear } from '../lib/workCityYear'
 import { watermarkWorkCityCapture } from '../lib/workCityImageExport'
 import { drawCityPanorama } from '../lib/workCityPanorama'
+import { themeCityBackground } from '../lib/workCityBackground'
 import { loadTownName, TOWN_NAME_KEY } from '../lib/workCityTownName'
 import { WorkCityTownNameEditor } from './WorkCityTownNameEditor'
 import './workCity.css'
@@ -51,9 +52,17 @@ export function WorkCityDashboard() {
   const hoverAmounts=useRef(Array<number>(12).fill(0))
   const hoveredMonthIndex=month===null ? (hovered?.month ?? (hovered?.date ? Number(hovered.date.slice(5,7))-1 : undefined)) : undefined
   const [art,setArt]=useState<{tower?:HTMLImageElement;yearCourtyards?:HTMLImageElement;islandLandscape?:HTMLImageElement;integratedCity?:HTMLImageElement;monthGround?:HTMLImageElement;monthOffice?:HTMLImageElement}>({})
-  const activeIsland=month===null?art.integratedCity:art.monthGround
-  const artReady=!!activeIsland&&(month===null||!!art.monthOffice)
+  const originalIsland=month===null?art.integratedCity:art.monthGround
   const [artFailed, setArtFailed] = useState(false)
+  const [themedIsland,setThemedIsland]=useState<{source:HTMLImageElement;skin:string;image:HTMLImageElement}|null>(null)
+  const activeIsland=themedIsland&&themedIsland.source===originalIsland&&themedIsland.skin===skin?themedIsland.image:undefined
+  useEffect(()=>{
+    if(!originalIsland)return
+    let cancelled=false
+    void themeCityBackground(originalIsland,skin).then(image=>{if(!cancelled)setThemedIsland({source:originalIsland,skin,image})}).catch(()=>{if(!cancelled)setArtFailed(true)})
+    return()=>{cancelled=true}
+  },[originalIsland,skin])
+  const artReady=!!activeIsland&&(month===null||!!art.monthOffice)
   useEffect(()=>{
     let mounted=true
     for(const [key,file] of [['yearCourtyards','work-city-year-new-chinese-3d.png'],['tower','work-city-user-atlas.png'],['islandLandscape','work-city-natural-island-v1.png'],['integratedCity','work-city-editable-monument-v10.png'],['monthGround','work-city-month-island-v1.png'],['monthOffice','work-city-month-office-v1.png']] as const){
@@ -129,7 +138,7 @@ export function WorkCityDashboard() {
       const ctx = node.getContext('2d')!
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
       {
-        if(activeIsland)drawCityPanorama(ctx,activeIsland,{width:surfaceWidth,height:surfaceHeight},{x:ox,y:oy,width,height},document.documentElement.dataset.skin==='dark')
+        if(activeIsland)drawCityPanorama(ctx,activeIsland,{width:surfaceWidth,height:surfaceHeight},{x:ox,y:oy,width,height})
         // Only water extends behind navigation. All island artwork and its live
         // overlays are clipped to the right workspace, even while zoomed.
         ctx.beginPath();ctx.rect(sceneRect.left-canvasRect.left,oy,sceneRect.width,height);ctx.clip();ctx.translate(ox,oy)
@@ -196,7 +205,7 @@ export function WorkCityDashboard() {
     finally{root?.removeAttribute('data-work-city-exporting');exportBusy.current=false;setExporting(false)}
   }
   const cityCanvas=<canvas ref={canvas} className={oceanHost?'work-city-canvas work-city-ocean-backdrop':'work-city-canvas'} aria-label={month===null?`${year}年工时小镇，点击窗户查看当天工时，点击建筑进入月度街区`:`${period}工时海岛，一天一个街区，每小时一层，点击查看当天记录`} />
-  return <section ref={page} className="work-city-page" data-island-view="true" style={paletteStyle} aria-label="工时小城总览">
+  return <section ref={page} className="work-city-page" data-island-view="true" data-background-theme={skin} style={paletteStyle} aria-label="工时小城总览">
     <SettingsHeaderActions><button aria-busy={exporting} disabled={exporting || loading || !!error || !artReady} onClick={download}><Download size={16} />{exporting?'生成中…':'下载图片'}</button></SettingsHeaderActions>
     <div className="work-city-metrics" aria-busy={loading}>
       <div className="work-city-total"><span className="work-city-stat-label"><Timer size={17} aria-hidden="true"/>累计工时</span><strong>{Math.floor(stats.total / 3600).toLocaleString()}<small>小时</small>{Math.floor(stats.total % 3600 / 60)}<small>分钟{stats.total % 60 ? ` ${(stats.total % 60).toLocaleString('zh-CN', { maximumFractionDigits: 3 })}秒` : ''}</small></strong></div>

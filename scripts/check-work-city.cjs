@@ -49,6 +49,10 @@ app.whenReady().then(async () => {
   })()`),'All three statistic labels must match annual highlights and include icons')
   assert.ok((await run("document.querySelector('.work-city-highlights').textContent")).includes('3月 · 240小时'))
   assert.equal(await run("document.querySelector('.gs-workspace-title+p').textContent"),'BRICK BY BRICK, I CAN BUILD SOMETHING REMARKABLE.')
+  // Forest intentionally retains the original ocean; other themes replace it.
+  await run("document.documentElement.dataset.skin='forest'")
+  await wait("document.querySelector('.work-city-page')?.dataset.backgroundTheme==='forest'&&!document.querySelector('.work-city-loading')")
+  await new Promise(resolve=>setTimeout(resolve,150))
   const oceanState=()=>run(`(()=>{const c=document.querySelector('.work-city-ocean-backdrop'),d=document.querySelector('.gs-drawer'),r=c.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,window:innerWidth,background:getComputedStyle(d).backgroundColor,border:getComputedStyle(d).borderRightWidth}})()`)
   const expandedOcean=await oceanState()
   assert.equal(expandedOcean.left,0)

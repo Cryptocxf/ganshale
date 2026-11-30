@@ -17,7 +17,7 @@ for (const file of files.filter(file => /^[/\\](?:electron[/\\].*\.cjs|dist[/\\]
   assert.ok(!/(?:gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9]{20,}|-----BEGIN [A-Z ]*PRIVATE KEY-----)/.test(content), 'Credential-like literal found in ' + name)
   assert.equal(crypto.createHash('sha256').update(content).digest('hex'), crypto.createHash('sha256').update(fs.readFileSync(path.resolve(name))).digest('hex'), 'Packaged file must match reviewed source: ' + name)
 }
-for (const asset of ['work-city-editable-monument-v10.png', 'work-city-month-island-v1.png', 'work-city-month-office-v1.png']) {
+for (const asset of ['work-city-editable-monument-v10.png', 'work-city-month-island-v1.png', 'work-city-month-office-v1.png', 'work-city-theme-textures-v1.png']) {
   assert.ok(files.includes('/dist/' + asset) || files.includes('\\dist\\' + asset), 'Missing city asset: ' + asset)
 }
 const update = fs.readFileSync(path.join(directory, 'latest.yml'), 'utf8')

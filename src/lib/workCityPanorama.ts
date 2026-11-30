@@ -5,13 +5,13 @@ export function cityPanoramaCrop(image:HTMLImageElement){
   return {x:Math.max(0,image.naturalWidth-width),width,height}
 }
 const layers=new WeakMap<HTMLImageElement,HTMLCanvasElement>()
-export function drawCityPanorama(ctx:CanvasRenderingContext2D,image:HTMLImageElement,viewport:{width:number;height:number},frame:{x:number;y:number;width:number;height:number},dark:boolean){
+export function drawCityPanorama(ctx:CanvasRenderingContext2D,image:HTMLImageElement,viewport:{width:number;height:number},frame:{x:number;y:number;width:number;height:number}){
   const crop=cityPanoramaCrop(image),sx=frame.width*1.08/1586,sy=frame.height*1.08/992
   const sourceScale=992/crop.height
   const left=frame.x-frame.width*.04-crop.x*sourceScale*sx
   const top=frame.y-frame.height*.08
   // Same original ocean continues above the content header as well.
-  ctx.save();if(dark)ctx.filter='brightness(.7) saturate(.8)'
+  ctx.save()
   ctx.drawImage(image,0,0,image.naturalWidth,crop.height*.27,0,0,viewport.width,viewport.height)
   let layer=layers.get(image)
   if(!layer){layer=document.createElement('canvas');layers.set(image,layer)}

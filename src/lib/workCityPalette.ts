@@ -10,4 +10,7 @@ const palettes: Record<string, CityPalette> = {
   sakura: { top:'#fff8fb',bottom:'#f6dfe9',ink:'#61364d',muted:'#9a7083',lot:'#f0dce5',label:'#fffafd',line:'#dbb7c9',accent:'#c65a8d',active:'#efbfd5',road:'#d6baca',leaf:'#b395a1',filter:'hue-rotate(330deg) saturate(.6)' },
   sunset: { top:'#fffbf1',bottom:'#f4ddba',ink:'#6a431e',muted:'#a07c51',lot:'#f1dfc2',label:'#fffbed',line:'#ddbf8d',accent:'#d18322',active:'#f0ce8f',road:'#d5bc91',leaf:'#b0ac7b',filter:'sepia(.25) saturate(1.05)' },
 }
+palettes.paper={...palettes.default,ink:'#403b34',muted:'#786e60',accent:'#756349',line:'#bcb09c'}
+palettes.lavender={...palettes.aurora,ink:'#48405d',muted:'#766c8a',accent:'#927ba9'}
+palettes.neon={...palettes.dark,ink:'#ecfaff',muted:'#b3c7dc',accent:'#60e4eb',active:'#253b64'}
 export const cityPalette = (skin?: string): CityPalette => palettes[skin || 'default'] || palettes.default

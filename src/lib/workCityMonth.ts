@@ -10,7 +10,6 @@ export function drawMonthCity(ctx:CanvasRenderingContext2D,o:CityOptions):CityHi
   ctx.save()
   if(!o.baseAlreadyDrawn){
     const crop=cityPanoramaCrop(o.integratedCity)
-    if(o.dark)ctx.filter='brightness(.7) saturate(.8)'
     ctx.drawImage(o.integratedCity,crop.x,0,crop.width,crop.height,ox,oy,o.width*1.08,o.height*1.08);ctx.filter='none'
   }
   ctx.translate(ox,oy);ctx.scale(sx,sy)
