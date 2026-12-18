@@ -1,0 +1,508 @@
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.4.0",
+  "base_commit_sha": "244b19eef325639dcd344184a3d28f98236dc4b9",
+  "prompts": {
+    "2be409d5e43d44a4": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019fcabb-a62a-7a40-b143-cda6c10314a7",
+        "model": "gpt-6.1-sol"
+      },
+      "human_author": "chenxiaofeng <chenxiaofeng@cmhi.chinamobile.com>",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 126,
+      "overriden_lines": 0
+    },
+    "39f66ec542c0e647": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019fcac0-440b-7781-83d5-7a7e57b289df",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "chenxiaofeng <chenxiaofeng@cmhi.chinamobile.com>",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 12,
+      "overriden_lines": 0
+    },
+    "8edfc302c22171ef": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019fc69a-d0e9-7563-82d1-3a7185504df6",
+        "model": "gpt-5.6-sol"
+      },
+      "human_author": "chenxiaofeng <chenxiaofeng@cmhi.chinamobile.com>",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 555,
+      "overriden_lines": 0
+    },
+    "a940d6cd96470661": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a0190f-41e1-71a2-a8f1-331b80642efc",
+        "model": "gpt-5.6-luna"
+      },
+      "human_author": "chenxiaofeng <chenxiaofeng@cmhi.chinamobile.com>",
+      "messages": [],
+      "total_additions": 0,
+      "total_deletions": 0,
+      "accepted_lines": 7,
+      "overriden_lines": 0
+    }
+  },
+  "commit_stats": {
+    "git_diff_added_lines": 898,
+    "git_diff_deleted_lines": 1119,
+    "ai_additions": 0,
+    "ai_accepted": 0,
+    "BYMC": 895,
+    "mixed_additions": 0,
+    "BYAC": 0,
+    "BYRC": 0,
+    "per_file": {
+      "docs/daily-ai-workspace.md": {
+        "BYMC": [
+          "1-17"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "docs/release-check-v2.3.0.md": {
+        "BYMC": [
+          "1-12"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "docs/release-v2.3.0.md": {
+        "BYMC": [
+          "1-19"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "docs/work-city-month-cutaway.md": {
+        "BYMC": [
+          "1-8"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "docs/work-city-resolution.md": {
+        "BYMC": [
+          "1-5"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "package.json": {
+        "BYMC": [
+          "4",
+          "59",
+          "69-71"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/check-daily-workspace.cjs": {
+        "BYMC": [
+          "1-62"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/check-freight-train.cjs": {
+        "BYMC": [
+          "1-33"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/check-work-city-backgrounds.cjs": {
+        "BYMC": [
+          "17-19",
+          "22-32",
+          "39-42"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/check-work-city-cache.cjs": {
+        "BYMC": [
+          "1-43"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/check-work-city-windows.cjs": {
+        "BYMC": [
+          "1-16"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/check-work-city.cjs": {
+        "BYMC": [
+          "65",
+          "145",
+          "162",
+          "172"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/test-daily-ai-usage.cjs": {
+        "BYMC": [
+          "1-13"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/test-work-city-district.cjs": {
+        "BYMC": [
+          "1-10"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/test-work-city-month.cjs": {
+        "BYMC": [
+          "11"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/test-work-city-resolution.cjs": {
+        "BYMC": [
+          "1-10"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/test-work-city-temporal.cjs": {
+        "BYMC": [
+          "1-19"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/verify-release.cjs": {
+        "BYMC": [
+          "20"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "scripts/write-daily-dashboard.mjs": {
+        "BYMC": [
+          "2-4"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/DailyAiWorkbench.tsx": {
+        "BYMC": [
+          "1-52"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/DailyDashboard.tsx": {
+        "BYMC": [
+          "1-2"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/DailyReportHeaderActions.tsx": {
+        "BYMC": [
+          "1",
+          "7-11"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/DailyReportResultModal.tsx": {
+        "BYMC": [
+          "164"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/DailyWorkRecordPanel.tsx": {
+        "BYMC": [
+          "56",
+          "145",
+          "172",
+          "192",
+          "345",
+          "501-502",
+          "504",
+          "562"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/DailyWorkspace.tsx": {
+        "BYMC": [
+          "1-72"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/TimeTrainCarriages.tsx": {
+        "BYMC": [
+          "21",
+          "37-45",
+          "47"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/TimeTrainHourCarriage.tsx": {
+        "BYMC": [
+          "16"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/WorkCityDashboard.tsx": {
+        "BYMC": [
+          "1",
+          "17-19",
+          "41-49",
+          "52",
+          "54",
+          "65",
+          "69",
+          "79",
+          "85-86",
+          "132",
+          "142",
+          "145-146",
+          "149",
+          "164-165",
+          "195"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/dailyWorkspace.css": {
+        "BYMC": [
+          "1-49"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/shell/AppChrome.tsx": {
+        "BYMC": [
+          "53",
+          "211"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/shell/appDrawer.css": {
+        "BYMC": [
+          "146-149"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/timeTrain.css": {
+        "BYMC": [
+          "29-39"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/timeTrainHour.css": {
+        "BYMC": [
+          "17-23"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/todo/TitlebarTodos.tsx": {
+        "BYMC": [
+          "2",
+          "7",
+          "15-16",
+          "41-69",
+          "77-78"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/todo/TodoHistoryModal.tsx": {
+        "BYMC": [
+          "1",
+          "7",
+          "9",
+          "31",
+          "35-36",
+          "43",
+          "45-46",
+          "49-50",
+          "53",
+          "58",
+          "81",
+          "86",
+          "89",
+          "102-103",
+          "117-118",
+          "139",
+          "141",
+          "156-157",
+          "161",
+          "177",
+          "179",
+          "191-218",
+          "232",
+          "234-247",
+          "251-252"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/components/workCity.css": {
+        "BYMC": [
+          "151",
+          "172",
+          "191"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/constants/brand.ts": {
+        "BYMC": [
+          "9-10"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/dailyAiUsage.ts": {
+        "BYMC": [
+          "1-14"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/todoHistoryView.ts": {
+        "BYMC": [
+          "11-16",
+          "83",
+          "87-88"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityArtCache.ts": {
+        "BYMC": [
+          "1-14"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityBackground.ts": {
+        "BYMC": [
+          "5",
+          "7",
+          "36-37",
+          "50-54"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityBuildingSprite.ts": {
+        "BYMC": [
+          "1-27"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityIntegrated.ts": {
+        "BYMC": [
+          "3",
+          "5-7",
+          "19",
+          "22-24",
+          "43",
+          "61",
+          "69-72",
+          "75",
+          "80-81",
+          "84",
+          "87",
+          "89-92",
+          "106"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityMonth.ts": {
+        "BYMC": [
+          "3",
+          "6-8",
+          "17",
+          "31-32",
+          "36",
+          "39",
+          "42",
+          "45-73",
+          "79-84",
+          "86-89",
+          "96-98",
+          "101-102",
+          "106"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityPanorama.ts": {
+        "BYMC": [
+          "5-7"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityResolution.ts": {
+        "BYMC": [
+          "1-6"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityTemporal.ts": {
+        "BYMC": [
+          "1-25"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityWindowLight.ts": {
+        "BYMC": [
+          "1-42"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      },
+      "src/lib/workCityYear.ts": {
+        "BYMC": [
+          "58"
+        ],
+        "BYAC": [],
+        "BYRC": []
+      }
+    }
+  },
+  "commit_timestamp": 1797560368,
+  "requirement_id": ""
+}
