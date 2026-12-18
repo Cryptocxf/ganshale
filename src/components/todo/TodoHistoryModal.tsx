@@ -1,10 +1,12 @@
-import { Loader2, Sparkles, X } from 'lucide-react'
+import { Circle, CircleCheck, Loader2, Sparkles, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { formatDeadlineLabel } from '../../lib/todoCountdown'
 import {
   buildTodoHistoryBuckets,
   TODO_HISTORY_PERIOD_TABS,
+  TODO_HISTORY_STATUSES,
   type TodoHistoryPeriod,
+  type TodoHistoryStatus,
 } from '../../lib/todoHistoryView'
 import {
   nextTodoSortState,
@@ -16,8 +18,6 @@ import { optimizeAllTodoTitles } from '../../lib/todoTitleOptimize'
 import { tagLabel, tagPillClass } from '../../lib/todoTags'
 import type { TodoItem } from '../../lib/todoStore'
 import {
-  DASHBOARD_DETAIL_MODAL_BODY_CLASS,
-  DASHBOARD_DETAIL_MODAL_SIZE_CLASS,
   DASHBOARD_HEADER_ACTION_BTN_CLASS,
   GS_MODAL_HEADER_DIVIDER_CLASS,
 } from '../dashboardLayout'
@@ -28,33 +28,34 @@ import { TodoStarsReadonly } from './TodoStarRating'
 function TodoHistoryItemRow({ item }: { item: TodoItem }) {
   const done = Boolean(item.completedAt)
   return (
-    <li className="rounded-lg border border-ganshale-border bg-ganshale-surface px-3 py-2.5">
+    <li className="py-3">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p
           className={[
-            'min-w-0 flex-1 text-sm leading-snug text-ganshale-text',
-            done ? 'line-through text-ganshale-muted' : 'font-medium',
+            'min-w-0 flex-1 text-sm leading-snug [overflow-wrap:anywhere]',
+            done ? 'text-ganshale-muted' : 'font-medium text-ganshale-text',
           ].join(' ')}
         >
           {item.title}
         </p>
         <span
           className={[
-            'shrink-0 rounded-full px-2 py-0.5 text-[10px] font-semibold',
+            'inline-flex shrink-0 items-center gap-1 text-xs font-medium',
             done
-              ? 'bg-emerald-500/10 text-emerald-700'
-              : 'bg-amber-500/10 text-amber-800',
+              ? 'text-ganshale-accent'
+              : 'text-ganshale-text',
           ].join(' ')}
         >
-          {done ? '已办' : '待办'}
+          {done ? <CircleCheck size={14} aria-hidden /> : <Circle size={14} aria-hidden />}
+          {done ? '已完成' : '未完成'}
         </span>
       </div>
-      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-ganshale-subtle">
+      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ganshale-muted">
         <span>归属 {item.scheduledDate}</span>
         <span className="inline-flex items-center gap-1">
           优先级 <TodoStarsReadonly value={item.priority} size="sm" />
         </span>
-        <span>截止 {formatDeadlineLabel(item.deadlineAt)}</span>
+        {item.deadlineAt ? <span>截止 {formatDeadlineLabel(item.deadlineAt)}</span> : null}
         {item.reminderAt ? <span>提醒 {formatDeadlineLabel(item.reminderAt)}</span> : null}
         {item.completedAt ? (
           <span>完成 {formatDeadlineLabel(item.completedAt)}</span>
@@ -73,49 +74,19 @@ function TodoHistoryItemRow({ item }: { item: TodoItem }) {
   )
 }
 
-function TodoHistorySection({
-  title,
-  items,
-  emptyHint,
-}: {
-  title: string
-  items: TodoItem[]
-  emptyHint: string
-}) {
-  if (items.length === 0) {
-    return (
-      <p className="py-1 text-[11px] text-ganshale-subtle">
-        {title}：{emptyHint}
-      </p>
-    )
-  }
-  return (
-    <section className="space-y-2">
-      <h4 className="text-[11px] font-semibold text-ganshale-muted">
-        {title}
-        <span className="ml-1.5 font-normal tabular-nums text-ganshale-subtle">
-          {items.length} 条
-        </span>
-      </h4>
-      <ul className="space-y-2">
-        {items.map((item) => (
-          <TodoHistoryItemRow key={item.id} item={item} />
-        ))}
-      </ul>
-    </section>
-  )
-}
-
 export function TodoHistoryModal({
   open,
   onClose,
   items,
+  readOnly = false,
 }: {
   open: boolean
   onClose: () => void
   items: TodoItem[]
+  readOnly?: boolean
 }) {
   const [period, setPeriod] = useState<TodoHistoryPeriod>('day')
+  const [status, setStatus] = useState<TodoHistoryStatus>('all')
   const [sortField, setSortField] = useState<TodoSortField>('time')
   const [sortDirection, setSortDirection] = useState<TodoSortDirection>('asc')
   const [optimizing, setOptimizing] = useState(false)
@@ -128,8 +99,8 @@ export function TodoHistoryModal({
   }
 
   const buckets = useMemo(
-    () => buildTodoHistoryBuckets(items, period),
-    [items, period],
+    () => buildTodoHistoryBuckets(items, period, status),
+    [items, period, status],
   )
 
   const sortedBuckets = useMemo(
@@ -143,6 +114,8 @@ export function TodoHistoryModal({
   )
 
   const totalCount = items.length
+  const completed = items.filter(item => item.completedAt).length
+  const counts = { all: totalCount, pending: totalCount - completed, completed }
 
   const runOptimize = async () => {
     if (optimizing || totalCount === 0) return
@@ -163,9 +136,9 @@ export function TodoHistoryModal({
     <DashboardModalRoot
       open={open}
       onClose={onClose}
-      dialogClassName={DASHBOARD_DETAIL_MODAL_SIZE_CLASS}
+      dialogClassName="w-full max-w-2xl h-[min(78dvh,680px)]"
       labelledBy="todo-history-modal-title"
-      overlayClassName="items-start overflow-y-auto py-6 sm:py-8"
+      enterAnimation
     >
       <header
         className={[
@@ -180,12 +153,12 @@ export function TodoHistoryModal({
           >
             待办历史
           </h2>
-          <p className="mt-0.5 text-[11px] text-ganshale-muted">
-            共 {totalCount} 条 · 按日 / 周 / 月 / 年查看全部待办与已办
+          <p className="mt-0.5 text-xs text-ganshale-muted">
+            按归属日期分组，最近的排在前面
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
-          <button
+          {!readOnly && <button
             type="button"
             disabled={optimizing || totalCount === 0}
             onClick={() => void runOptimize()}
@@ -201,8 +174,9 @@ export function TodoHistoryModal({
               <Sparkles className="h-3.5 w-3.5" aria-hidden />
             )}
             一键优化
-          </button>
+          </button>}
           <button
+            autoFocus
             type="button"
             onClick={onClose}
             className={DASHBOARD_HEADER_ACTION_BTN_CLASS}
@@ -213,33 +187,40 @@ export function TodoHistoryModal({
         </div>
       </header>
 
-      <nav
-        className="flex shrink-0 gap-6 border-b border-ganshale-border px-4 sm:px-5"
-        aria-label="历史分组"
-      >
-        {TODO_HISTORY_PERIOD_TABS.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            role="tab"
-            aria-selected={period === t.id}
-            className={['todo-tab', period === t.id ? 'todo-tab--active' : ''].join(' ')}
-            onClick={() => setPeriod(t.id)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </nav>
-
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-ganshale-border px-4 py-2 sm:px-5">
+        <div className="flex gap-1" role="group" aria-label="完成状态">
+          {TODO_HISTORY_STATUSES.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={status === id}
+              onClick={() => setStatus(id)}
+              className="rounded-lg px-2 py-1.5 text-sm font-medium text-ganshale-muted transition-colors hover:bg-ganshale-page aria-pressed:bg-ganshale-accent/10 aria-pressed:text-ganshale-accent"
+            >
+              {label} <span className="text-xs tabular-nums">{counts[id]}</span>
+            </button>
+          ))}
+        </div>
+        <div role="group" aria-label="历史分组" className="flex gap-1">
+          {TODO_HISTORY_PERIOD_TABS.map(({ id, label }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={period === id}
+              className="rounded-md px-2 py-1.5 text-xs text-ganshale-muted hover:bg-ganshale-page aria-pressed:bg-ganshale-page aria-pressed:font-semibold aria-pressed:text-ganshale-text"
+              onClick={() => setPeriod(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="shrink-0 border-b border-ganshale-border px-4 py-2 sm:px-5">
         <TodoSortToolbar
           sortField={sortField}
           sortDirection={sortDirection}
           onToggle={onSortToggle}
         />
-        <p className="text-[10px] text-ganshale-subtle">
-          待办按截止/归属日 · 已办按完成时间
-        </p>
       </div>
 
       {toast ? (
@@ -248,33 +229,27 @@ export function TodoHistoryModal({
         </p>
       ) : null}
 
-      <div className={[DASHBOARD_DETAIL_MODAL_BODY_CLASS, 'min-h-0 flex-1 overflow-y-auto'].join(' ')}>
+      <div key={period + status} className="min-h-0 flex-1 overflow-y-auto px-4 py-3 sm:px-5">
         {sortedBuckets.length === 0 ? (
-          <p className="py-12 text-center text-sm text-ganshale-muted">暂无待办记录</p>
-        ) : (
-          <div className="space-y-6">
-            {sortedBuckets.map((bucket) => (
-              <section key={bucket.key} className="space-y-3">
-                <div>
-                  <h3 className="text-sm font-semibold text-ganshale-text">{bucket.label}</h3>
-                  {bucket.sublabel ? (
-                    <p className="text-[11px] text-ganshale-subtle">{bucket.sublabel}</p>
-                  ) : null}
-                </div>
-                <TodoHistorySection
-                  title="待办"
-                  items={bucket.pending}
-                  emptyHint="无"
-                />
-                <TodoHistorySection
-                  title="已办"
-                  items={bucket.completed}
-                  emptyHint="无"
-                />
-              </section>
-            ))}
-          </div>
-        )}
+          <p className="py-12 text-center text-sm text-ganshale-muted">
+            {status === 'all' ? '暂无待办记录' : status === 'pending' ? '没有未完成的待办' : '暂无已完成的待办'}
+          </p>
+        ) : sortedBuckets.map(bucket => (
+          <section key={bucket.key}>
+            <h3 className="flex items-center gap-2 rounded-md bg-ganshale-page px-2 py-1.5 text-sm font-semibold text-ganshale-text">
+              {bucket.label}
+              <span className="text-xs font-normal text-ganshale-muted">{bucket.sublabel}</span>
+              <span className="ml-auto text-xs font-normal text-ganshale-muted">
+                {bucket.pending.length + bucket.completed.length} 条
+              </span>
+            </h3>
+            <ul className="divide-y divide-ganshale-border px-2">
+              {[...bucket.pending, ...bucket.completed].map(item => (
+                <TodoHistoryItemRow key={item.id} item={item} />
+              ))}
+            </ul>
+          </section>
+        ))}
       </div>
     </DashboardModalRoot>
   )

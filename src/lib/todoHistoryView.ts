@@ -8,6 +8,12 @@ import {
 import type { TodoItem } from './todoStore'
 
 export type TodoHistoryPeriod = 'day' | 'week' | 'month' | 'year'
+export const TODO_HISTORY_STATUSES = [
+  { id: 'all', label: '全部' },
+  { id: 'pending', label: '未完成' },
+  { id: 'completed', label: '已完成' },
+] as const
+export type TodoHistoryStatus = (typeof TODO_HISTORY_STATUSES)[number]['id']
 
 export const TODO_HISTORY_PERIOD_TABS: { id: TodoHistoryPeriod; label: string }[] = [
   { id: 'day', label: '日' },
@@ -74,9 +80,12 @@ function bucketLabel(key: string, period: TodoHistoryPeriod): { label: string; s
 export function buildTodoHistoryBuckets(
   items: TodoItem[],
   period: TodoHistoryPeriod,
+  status: TodoHistoryStatus = 'all',
 ): TodoHistoryBucket[] {
   const map = new Map<string, TodoItem[]>()
   for (const item of items) {
+    if (status === 'pending' && item.completedAt) continue
+    if (status === 'completed' && !item.completedAt) continue
     if (!/^\d{4}-\d{2}-\d{2}$/.test(item.scheduledDate)) continue
     const key = bucketKeyForItem(item, period)
     const list = map.get(key)

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { createPortal } from 'react-dom'
 import { ArrowLeft, Building2, Download, Trophy, Timer, CalendarDays, Gauge } from 'lucide-react'
 import { getEventsInRange } from '../lib/idbStore'
@@ -14,7 +14,9 @@ import { cityPalette } from '../lib/workCityPalette'
 import { drawWorkCityYear } from '../lib/workCityYear'
 import { watermarkWorkCityCapture } from '../lib/workCityImageExport'
 import { drawCityPanorama } from '../lib/workCityPanorama'
-import { themeCityBackground } from '../lib/workCityBackground'
+import { cachedCityBackground, themeCityBackground } from '../lib/workCityBackground'
+import { cachedWorkCityArt, loadWorkCityArt } from '../lib/workCityArtCache'
+import { cityRenderRatio } from '../lib/workCityResolution'
 import { loadTownName, TOWN_NAME_KEY } from '../lib/workCityTownName'
 import { WorkCityTownNameEditor } from './WorkCityTownNameEditor'
 import './workCity.css'
@@ -36,11 +38,20 @@ function contains(hit: CityHit, x: number, y: number) {
 export function WorkCityDashboard() {
   const today = new Date()
   const year = today.getFullYear()
+  const [clockDay,setClockDay]=useState(()=>new Date().toDateString())
+  useEffect(()=>{
+    let timer:ReturnType<typeof setTimeout>
+    const schedule=()=>{
+      const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
+      timer=setTimeout(()=>{setClockDay(new Date().toDateString());schedule()},next.getTime()-now.getTime()+50)
+    }
+    schedule();return()=>clearTimeout(timer)
+  },[])
   const [skin, setSkin] = useState(document.documentElement.dataset.skin || 'default')
   const [month, setMonth] = useState<number | null>(null)
-  const [loaded, setLoaded] = useState<{ year: number; days: DayBrick[] } | null>(null)
+  const [loaded, setLoaded] = useState<{ year: number; days: DayBrick[] } | null>(()=>{const days=cache.get(year);return days?{year,days}:null})
   const [revision, refresh] = useState(0)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(()=>!cache.has(year))
   const [error, setError] = useState('')
   const [selected, setSelected] = useState('')
   const [hovered, setHovered] = useState<CityHit | null>(null)
@@ -51,11 +62,11 @@ export function WorkCityDashboard() {
   const exportBusy=useRef(false)
   const hoverAmounts=useRef(Array<number>(12).fill(0))
   const hoveredMonthIndex=month===null ? (hovered?.month ?? (hovered?.date ? Number(hovered.date.slice(5,7))-1 : undefined)) : undefined
-  const [art,setArt]=useState<{tower?:HTMLImageElement;yearCourtyards?:HTMLImageElement;islandLandscape?:HTMLImageElement;integratedCity?:HTMLImageElement;monthGround?:HTMLImageElement;monthOffice?:HTMLImageElement}>({})
+  const [art,setArt]=useState(cachedWorkCityArt)
   const originalIsland=month===null?art.integratedCity:art.monthGround
   const [artFailed, setArtFailed] = useState(false)
   const [themedIsland,setThemedIsland]=useState<{source:HTMLImageElement;skin:string;image:HTMLImageElement}|null>(null)
-  const activeIsland=themedIsland&&themedIsland.source===originalIsland&&themedIsland.skin===skin?themedIsland.image:undefined
+  const activeIsland=cachedCityBackground(originalIsland,skin)??(themedIsland&&themedIsland.source===originalIsland&&themedIsland.skin===skin?themedIsland.image:undefined)
   useEffect(()=>{
     if(!originalIsland)return
     let cancelled=false
@@ -65,19 +76,14 @@ export function WorkCityDashboard() {
   const artReady=!!activeIsland&&(month===null||!!art.monthOffice)
   useEffect(()=>{
     let mounted=true
-    for(const [key,file] of [['yearCourtyards','work-city-year-new-chinese-3d.png'],['tower','work-city-user-atlas.png'],['islandLandscape','work-city-natural-island-v1.png'],['integratedCity','work-city-editable-monument-v10.png'],['monthGround','work-city-month-island-v1.png'],['monthOffice','work-city-month-office-v1.png']] as const){
-      const image=new Image()
-      image.onload=()=>{if(mounted)setArt(previous=>({...previous,[key]:image}))}
-      image.onerror=()=>{if(mounted && ['integratedCity','monthGround','monthOffice'].includes(key))setArtFailed(true)}
-      image.src=import.meta.env.BASE_URL+file
-    }
+    void loadWorkCityArt().then(images=>{if(mounted)setArt(images)}).catch(()=>{if(mounted)setArtFailed(true)})
     return ()=>{mounted=false}
   },[])
   const canvas = useRef<HTMLCanvasElement>(null), hits = useRef<CityHit[]>([])
   const page = useRef<HTMLElement>(null)
   const scene=useRef<HTMLDivElement>(null)
-  const [oceanHost,setOceanHost]=useState<HTMLElement|null>(null)
-  useEffect(()=>{setOceanHost(page.current?.closest<HTMLElement>('.gs-drawer-layout')??null)},[])
+  const [oceanHost,setOceanHost]=useState<HTMLElement|null>(()=>document.querySelector('.gs-drawer-layout'))
+  useLayoutEffect(()=>{if(!oceanHost)setOceanHost(page.current?.closest<HTMLElement>('.gs-drawer-layout')??null)},[oceanHost])
   useEffect(()=>{page.current?.scrollTo(0,0)},[])
   const camera = useRef({ scale: 1, x: 0, y: 0 })
   const allDays = useMemo(() => loaded?.year === year ? loaded.days : [], [loaded, year])
@@ -123,7 +129,7 @@ export function WorkCityDashboard() {
     window.addEventListener(WORK_RECORDS_UPDATED_EVENT, update)
     return () => { clearInterval(timer); window.removeEventListener(WORK_RECORDS_UPDATED_EVENT, update) }
   }, [year])
-  useEffect(() => {
+  useLayoutEffect(() => {
     const node = canvas.current
     if (!node) return
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -133,12 +139,14 @@ export function WorkCityDashboard() {
       const width=sceneRect.width*.92,height=sceneRect.height
       const ox=sceneRect.left-canvasRect.left+sceneRect.width*.04,oy=sceneRect.top-canvasRect.top
       if (!width || !height) return
-      const ratio = Math.min(2, devicePixelRatio || 1)
+      const ratio = cityRenderRatio(surfaceWidth,surfaceHeight,devicePixelRatio)
       node.width = Math.round(surfaceWidth * ratio); node.height = Math.round(surfaceHeight * ratio)
       const ctx = node.getContext('2d')!
+      ctx.imageSmoothingEnabled=true
+      ctx.imageSmoothingQuality='high'
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0)
       {
-        if(activeIsland)drawCityPanorama(ctx,activeIsland,{width:surfaceWidth,height:surfaceHeight},{x:ox,y:oy,width,height})
+        if(activeIsland)drawCityPanorama(ctx,activeIsland,{width:surfaceWidth,height:surfaceHeight})
         // Only water extends behind navigation. All island artwork and its live
         // overlays are clipped to the right workspace, even while zoomed.
         ctx.beginPath();ctx.rect(sceneRect.left-canvasRect.left,oy,sceneRect.width,height);ctx.clip();ctx.translate(ox,oy)
@@ -153,8 +161,8 @@ export function WorkCityDashboard() {
         if(Math.abs(next-target)>.002)moving=true
         return Math.abs(next-target)<.002?target:next
       })
-      const options = { ...art,integratedCity:activeIsland,width, height, year, month, days: allDays, selected, font: getComputedStyle(node).fontFamily, dark: document.documentElement.dataset.skin === 'dark', palette: cityPalette(document.documentElement.dataset.skin), hoveredMonth: hoveredMonthIndex, hoveredDate: hovered?.date, hoverAmounts:hoverAmounts.current,baseAlreadyDrawn:!!activeIsland&&scale===1,townName }
-      const sceneHits = month === null ? drawWorkCityYear(ctx, options, false) : drawMonthCity(ctx, options)
+      const options = { ...art,integratedCity:activeIsland,width, height, year, month, days: allDays, selected, font: getComputedStyle(node).fontFamily, dark: document.documentElement.dataset.skin === 'dark', palette: cityPalette(document.documentElement.dataset.skin), hoveredMonth: hoveredMonthIndex, hoveredDate: hovered?.date, hoverAmounts:hoverAmounts.current,baseAlreadyDrawn:false,townName }
+      const sceneHits = !artReady?[]:month === null ? drawWorkCityYear(ctx, options, false) : drawMonthCity(ctx, options)
       const dx=sceneRect.width*.04,dy=0
       hits.current = sceneHits.map(hit=>({...hit,x:dx+x*width+hit.x*scale,y:dy+y*height+hit.y*scale,w:hit.w*scale,h:hit.h*scale,skew:(hit.skew??0)*scale,polygon:hit.polygon?.map(([hx,hy]):[number,number]=>[dx+x*width+hx*scale,dy+y*height+hy*scale])}))
       if(moving&&!frame)frame=requestAnimationFrame(()=>{frame=0;draw()})
@@ -184,7 +192,7 @@ export function WorkCityDashboard() {
     const theme = new MutationObserver(draw); theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-skin', 'style', 'class'] })
     document.fonts.addEventListener('loadingdone', draw); draw()
     return () => { cancelAnimationFrame(frame);eventSurface.removeEventListener('wheel',wheel);observer.disconnect(); theme.disconnect(); document.fonts.removeEventListener('loadingdone', draw) }
-  }, [allDays, year, month, selected, hoveredMonthIndex, hovered?.date, art, activeIsland, oceanHost,townName])
+  }, [allDays, year, month, selected, hoveredMonthIndex, hovered?.date, art, activeIsland, artReady, oceanHost,townName,clockDay])
   const openMonth = (value: number | null) => { camera.current={scale:1,x:0,y:0};page.current?.scrollTo(0,0);setMonth(value); setSelected(''); setHovered(null) }
   const activate = (hit: CityHit) => { if(hit.kind==='town-name'){setHovered(null);setEditingTownName(true)}else if (hit.month !== undefined) openMonth(hit.month); else if (hit.date) setSelected(value => value === hit.date ? '' : hit.date!) }
   const download = async () => {

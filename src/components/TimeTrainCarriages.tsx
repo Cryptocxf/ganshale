@@ -18,7 +18,7 @@ export function TimeTrainCarriages({ startHour, span, activeHours, minutes, whee
   startHour: number; span: number; activeHours: Map<number, boolean>; minutes: Map<number,number>; wheelCutoff: number; onOpen: (hour: number) => void
 }) {
   const first = Math.floor(startHour)
-  return <div className="time-train-carriages">
+  return <div className="time-train-carriages" data-train-kind="freight">
     <div className="time-train-body-carriages">
     {Array.from({ length: span + 1 }, (_, index) => first + index).filter(hour => hour < 24 && hour < startHour + span).map(hour => {
       const active = activeHours.get(hour) ?? false
@@ -34,10 +34,16 @@ export function TimeTrainCarriages({ startHour, span, activeHours, minutes, whee
     })}
     </div>
     <svg className="time-train-nose" viewBox="0 0 110 100" preserveAspectRatio="none" aria-hidden="true">
-      <path d="M1 1H18C43 1 60 28 78 51L105 82Q113 97 96 99H1Z" fill="var(--train-body)" stroke="var(--train-outline)" strokeWidth="2"/>
-      <path d="M36 15Q51 24 66 45L82 64H61L32 16Z" fill="var(--train-glass)" stroke="var(--train-outline)"/>
-      <path d="M2 85H105L108 92H2Z" fill="var(--color-ganshale-accent)" opacity=".55"/>
+      <path d="M3 37H59V10H94L104 28V87H3Z" fill="var(--train-body)" stroke="var(--train-outline)" strokeWidth="2"/>
+      <path d="M56 10H94L99 17H54ZM4 34H59V40H4Z" fill="var(--color-ganshale-accent)"/>
+      <path d="M65 22H88L96 35V47H65Z" fill="var(--train-glass)" stroke="var(--train-outline)" strokeWidth="2"/>
+      <path d="M80 22V47M12 49H49M12 55H49M12 61H49M12 67H49M60 55H94M60 62H94M60 69H94" fill="none" stroke="var(--train-outline)" strokeWidth="2"/>
+      <path d="M18 34V24H28V34M38 34V26H44V34" fill="var(--color-ganshale-muted)"/>
+      <path d="M3 78H104V88H3ZM98 88L108 97H90L85 88" fill="var(--color-ganshale-accent)"/>
+      <path d="M8 79L15 87M23 79L30 87M38 79L45 87M53 79L60 87M68 79L75 87" stroke="var(--train-body)" strokeWidth="3"/>
+      <circle cx="101" cy="52" r="3" fill="#f5d58a"/>
+      <path d="M106 73V54M106 58H100" fill="none" stroke="var(--train-outline)" strokeWidth="2"/>
     </svg>
-    <span className="time-train-wheels time-train-nose-wheels" data-turning={startHour + span <= wheelCutoff} aria-hidden="true"><i/></span>
+    <span className="time-train-wheels time-train-nose-wheels" data-turning={startHour + span <= wheelCutoff} aria-hidden="true"><i/><i/></span>
   </div>
 }

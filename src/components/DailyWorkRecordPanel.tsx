@@ -53,6 +53,7 @@ import { DashboardModalRoot } from './DashboardModalRoot'
 import { DASHBOARD_SECTION_DESCRIPTIONS } from '../lib/dashboardSectionDescriptions'
 import { DashboardSectionTitle } from './DashboardSectionTitle'
 import { WorkRecordSourceBadge } from './WorkRecordSourceBadge'
+import { DailyAiWorkbench } from './DailyAiWorkbench'
 
 const WORK_RECORD_ROW_H_PX = 32
 
@@ -141,7 +142,7 @@ function WorkRecordTableRow({
   )
 }
 
-export function DailyWorkRecordPanel({ day, events }: { day: Date; events: AwEvent[] }) {
+export function DailyWorkRecordPanel({ day, events, workbench=false, onEvidence }: { day: Date; events: AwEvent[];workbench?:boolean;onEvidence?:()=>void }) {
   const [rows, setRows] = useState<WorkRecordRow[]>(() => loadWorkRecords(day))
   const [detailModalOpen, setDetailModalOpen] = useState(false)
   const [recordSettings, setRecordSettings] = useState<WorkRecordSettings>(() =>
@@ -167,9 +168,8 @@ export function DailyWorkRecordPanel({ day, events }: { day: Date; events: AwEve
   const reloadRowsFromStorage = useCallback(() => {
     const d = dayRef.current
     dismissedSystemIdsRef.current = loadDismissedSystemRecordIds(d)
-    const settings = loadWorkRecordSettings()
     const stored = loadWorkRecords(d)
-    setRows(isAiAutoSummaryActive(settings) ? stored : stored.filter((r) => r.source !== 'system'))
+    setRows(stored)
   }, [])
 
   useEffect(() => {
@@ -188,9 +188,8 @@ export function DailyWorkRecordPanel({ day, events }: { day: Date; events: AwEve
       if (!detail || toYmdLocal(dayRef.current) !== detail.prevYmd) return
       const today = new Date()
       dismissedSystemIdsRef.current = loadDismissedSystemRecordIds(today)
-      const settings = loadWorkRecordSettings()
       const stored = loadWorkRecords(today)
-      setRows(isAiAutoSummaryActive(settings) ? stored : stored.filter((r) => r.source !== 'system'))
+      setRows(stored)
       setRecordSettingsRev((v) => v + 1)
     }
     window.addEventListener(LOCAL_MIDNIGHT_EVENT, onMidnight)
@@ -343,7 +342,7 @@ export function DailyWorkRecordPanel({ day, events }: { day: Date; events: AwEve
       setRecordSettings(next)
       if (wasActive && !nowActive) {
         aiSummaryAbortRef.current?.abort()
-        setRows((prev) => prev.filter((r) => r.source !== 'system'))
+        // Pausing affects new requests only; never delete saved summaries.
       }
       if (
         recordSettings.systemRecordPeriod !== next.systemRecordPeriod ||
@@ -499,9 +498,10 @@ export function DailyWorkRecordPanel({ day, events }: { day: Date; events: AwEve
 
   return (
     <section
-      aria-label="今日工作记录"
-      className="gs-card relative flex h-full min-h-0 flex-col overflow-hidden p-2 sm:p-2.5"
+      aria-label={workbench?'AI 自动总结':'今日工作记录'}
+      className={workbench?'gs-card daily-ai-card':'gs-card relative flex h-full min-h-0 flex-col overflow-hidden p-2 sm:p-2.5'}
     >
+      {workbench?<DailyAiWorkbench day={day} events={events} rows={sortedRows} settings={recordSettings} busy={aiSummaryBusy} error={aiSummaryError} onStart={()=>void runAiSummary(true)} onEdit={row=>{setEditingRow(row);setEditingText(row.content);setCopyNote('')}} onHistory={()=>setDetailModalOpen(true)} onEvidence={()=>onEvidence?.()}/>:<>
       <div className="shrink-0">
         <div className="flex min-h-[22px] min-w-0 items-start justify-between gap-2">
           <DashboardSectionTitle
@@ -559,6 +559,7 @@ export function DailyWorkRecordPanel({ day, events }: { day: Date; events: AwEve
         </div>
       </div>
 
+      </>}
       {editingRow ? (
         <DashboardModalRoot open onClose={() => setEditingRow(null)} labelledBy="work-record-edit-title" zIndex={100} dialogClassName="w-full max-w-xl">
           <div className="flex items-center justify-between border-b border-ganshale-border p-3">

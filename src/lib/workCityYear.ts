@@ -55,9 +55,9 @@ export function drawWorkCityYear(ctx: CanvasRenderingContext2D, options: CityOpt
   const { width, height, year, days, yearCourtyards, selected, hoveredDate, hoveredMonth, dark } = options
   const palette = options.palette || cityPalette(dark ? 'dark' : 'default')
   const hits: CityHit[] = []
+  if(options.integratedCity)return drawIntegratedCity(ctx,options)
   ctx.fillStyle = palette.top
   if(!options.baseAlreadyDrawn)ctx.fillRect(0, 0, width, height)
-  if(options.integratedCity)return drawIntegratedCity(ctx,options)
   if (!yearCourtyards) return hits
 
   const secondsByDate = new Map(days.map(day => [day.date, day.seconds]))

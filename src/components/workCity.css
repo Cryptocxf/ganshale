@@ -148,7 +148,7 @@
 }
 .work-city-page:has([data-island-view]) .work-city-footer{margin-top:auto}
 .gs-drawer-layout:has(.work-city-scene[data-island-view]) .gs-chrome-header[data-city-header=true]{
-  background-image:url('/work-city-continuous-ocean-v3.png');
+  background-image:none;
   background-size:100% auto;background-position:center top;border:0;
 }
 .gs-drawer-layout:has(.work-city-scene[data-island-view]) .gs-chrome-header[data-city-header=true]>div{
@@ -169,7 +169,7 @@
   padding:clamp(14px,1.4vw,22px) 0;
   margin:0 0 18px;
   border-top:1px solid var(--overview-rule);
-  border-bottom:1px solid var(--overview-rule);
+  border-bottom:0;
   align-items:stretch;
   font-variant-numeric:tabular-nums;
 }
@@ -188,7 +188,7 @@
 .work-city-page:has([data-island-view]) .work-city-heading{gap:18px;padding:0}
 .work-city-page:has([data-island-view]) .work-city-heading p{padding-left:18px;border-color:var(--overview-rule)}
 .gs-drawer-layout:has(.work-city-scene[data-island-view]) .gs-chrome-header[data-city-header=true]{
-  background-image:url('/work-city-parallelogram-island-v7.png');
+  background-image:none;
 }
 @container(max-width:600px){
   .work-city-page:has([data-island-view]) .work-city-metrics{grid-template-columns:1fr 1fr;row-gap:14px;padding-block:12px}

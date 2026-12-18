@@ -161,7 +161,7 @@ export function DailyReportResultModal({
             <MarkdownContent source={text} />
           ) : (
             <p className="text-sm text-ganshale-muted">
-              暂无日报内容。请点击顶栏「生成日报」，将根据今日工作记录与提示词生成。
+              暂无日报内容。请点击 AI 总结右侧的「生成日报」，将根据今日工作记录与提示词生成。
             </p>
           )}
         </div>

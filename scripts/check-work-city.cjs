@@ -62,9 +62,7 @@ app.whenReady().then(async () => {
   assert.ok(await run(`(async()=>{
     const c=document.querySelector('.work-city-canvas'),ctx=c.getContext('2d'),sea=new Image();sea.src=new URL('./work-city-editable-monument-v10.png',location.href).href;await sea.decode()
     const expected=document.createElement('canvas');expected.width=c.width;expected.height=c.height
-    const ratio=c.width/c.getBoundingClientRect().width,fx=Number(c.dataset.frameX)*ratio,fy=Number(c.dataset.frameY)*ratio,w=Number(c.dataset.frameWidth)*ratio,h=Number(c.dataset.frameHeight)*ratio
-    const sourceScale=992/sea.height,cropLeft=sea.width-sea.height*1586/992,sx=w*1.08/1586,sy=h*1.08/992
-    expected.getContext('2d').drawImage(sea,fx-w*.04-cropLeft*sourceScale*sx,fy-h*.08,sea.width*sourceScale*sx,992*sy)
+    expected.getContext('2d').drawImage(sea,0,0,sea.width,sea.height*.27,0,0,c.width,c.height)
     return [400,600].every(y=>{const a=ctx.getImageData(25,y,1,1).data,b=expected.getContext('2d').getImageData(25,y,1,1).data;return [0,1,2].every(i=>Math.abs(a[i]-b[i])<4)})
   })()`),'Navigation must show the same outpainted image at the same texture scale')
   await run("document.querySelector('.gs-drawer-close').click()")
@@ -144,7 +142,7 @@ app.whenReady().then(async () => {
   await wait("document.querySelector('.work-city-month-tooltip')?.textContent.includes('2月工作天数：0天工作时长：0小时')")
   await point('mousemove',30,300)
   await wait("!document.querySelector('.work-city-month-tooltip')")
-  for (const [x, y, date, hours] of [[354,470,'01-01',1],[380,453,'01-31',0],[642,457,'02-01',0],[1160,604,'08-31',0],[1110,762,'12-31',0]]) {
+  for (const [x, y, date, hours] of [[372,470,'01-01',1],[398,453,'01-31',0],[678,457,'02-01',0],[1178,604,'08-31',0],[1128,762,'12-31',0]]) {
     await point('mousemove', x, y)
     await wait(`document.querySelector('.work-city-tooltip[role=tooltip]')?.textContent.includes('${date}${hours}小时')`)
     await point('click', x, y)
@@ -161,7 +159,7 @@ app.whenReady().then(async () => {
     const ox=Number(c.dataset.frameX)*ratio,oy=Number(c.dataset.frameY)*ratio,w=Number(c.dataset.frameWidth)*ratio,h=Number(c.dataset.frameHeight)*ratio
     const cropWidth=image.height*1586/992
     const original=source.getContext('2d');original.drawImage(image,image.width-cropWidth,0,cropWidth,image.height,ox-.04*w,oy-.08*h,1.08*w,1.08*h)
-    return [[354,470],[642,457]].map(([x,y]) => [
+    return [[372,470],[678,457]].map(([x,y]) => [
       ctx.getImageData(Math.round(ox+(x*1.08/1586-.04)*w), Math.round(oy+(y*1.08/992-.08)*h), 1, 1).data[0],
       original.getImageData(Math.round(ox+(x*1.08/1586-.04)*w),Math.round(oy+(y*1.08/992-.08)*h),1,1).data[0]
     ])
@@ -171,7 +169,7 @@ app.whenReady().then(async () => {
   assert.ok(pixels[0][0]>=pixels[0][1]*.85 && pixels[1][0]<=pixels[1][1]*.65 && pixels[0][0]>pixels[1][0]+60, 'Window lighting must respond to recorded/empty dates: '+JSON.stringify(pixels))
   for(const [month,total,days] of [[1,115,31],[2,0,new Date(new Date().getFullYear(),2,0).getDate()],[3,240,31]]){
     // Click the month on the canvas itself, not the alternative accessible button.
-    await point('click', [300,580,860][month-1], 545)
+    await point('click', [324,604,884][month-1], 545)
     await wait("!!document.querySelector('[data-mode=month]')")
     await wait("!document.querySelector('.work-city-loading')")
     assert.ok(await run("!!document.querySelector('.work-city-ocean-backdrop')"),'Month view must retain the full ocean/navigation background')

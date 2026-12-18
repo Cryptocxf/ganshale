@@ -50,7 +50,7 @@ const nav: { key: NavKey; label: string; icon: typeof Calendar }[] = [
 ]
 
 const pageDescriptions: Partial<Record<NavKey, string>> = {
-  daily: '查看当日办公时长、应用使用情况与工作记录，整理并生成日报。',
+  daily: '让每一段工作，自动变成清晰的一句话。',
   weekly: '汇总本周工作投入与每日记录，回顾工作进展并生成周报。',
   monthly: '纵览月度工时与使用趋势，回顾阶段成果并生成月报。',
   bricks: 'BRICK BY BRICK, I CAN BUILD SOMETHING REMARKABLE.',
@@ -208,7 +208,7 @@ export function AppChrome({
             </div>
 
 
-        <div className="gs-drawer-todos"><span className="gs-drawer-todos-label">我的待办</span><TitlebarTodos /></div>
+        <div className="gs-drawer-todos"><TitlebarTodos /></div>
       </aside>
       <header className="gs-chrome-header sticky top-0 z-40 shrink-0" data-compact-records={['daily','weekly','monthly','bricks'].includes(active)} data-city-header={active === 'bricks'}>
         <div

@@ -2,7 +2,9 @@
 // their original pixels. Cache the cutout and each theme across route changes.
 const keys=['default','ember','minimal','dark','aurora','ocean','forest','paper','sakura','neon','sunset','lavender']
 const cutouts=new WeakMap<HTMLImageElement,HTMLCanvasElement>()
+const islandLayers=new WeakMap<HTMLImageElement,HTMLCanvasElement>()
 const results=new WeakMap<HTMLImageElement,Map<string,Promise<HTMLImageElement>>>()
+const ready=new WeakMap<HTMLImageElement,Map<string,HTMLImageElement>>()
 let atlasPromise:Promise<HTMLImageElement>|undefined
 function load(src:string){return new Promise<HTMLImageElement>((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=src})}
 function land(image:HTMLImageElement){
@@ -31,6 +33,8 @@ function land(image:HTMLImageElement){
   smooth.globalCompositeOperation='source-in';smooth.drawImage(image,0,0)
   cutouts.set(image,edge);return edge
 }
+export function cityIslandLayer(image:HTMLImageElement){return islandLayers.get(image)??land(image)}
+export function cachedCityBackground(image:HTMLImageElement|undefined,skin:string){return image&&(skin==='forest'?image:ready.get(image)?.get(skin))}
 export function themeCityBackground(image:HTMLImageElement,skin:string):Promise<HTMLImageElement>{
   if(skin==='forest')return Promise.resolve(image)
   let cached=results.get(image);if(!cached){cached=new Map();results.set(image,cached)}
@@ -43,7 +47,11 @@ export function themeCityBackground(image:HTMLImageElement,skin:string):Promise<
     // A single continuous surface is shared by sidebar, heading and island.
     ctx.drawImage(atlas,index%4*tw+2,Math.floor(index/4)*th+2,tw-4,th-4,0,0,canvas.width,canvas.height)
     ctx.drawImage(land(image),0,0)
-    return load(canvas.toDataURL('image/png'))
+    const themed=await load(canvas.toDataURL('image/png'))
+    islandLayers.set(themed,land(image))
+    let themes=ready.get(image);if(!themes){themes=new Map();ready.set(image,themes)}
+    themes.set(skin,themed)
+    return themed
   })()
   cached.set(skin,result);return result
 }

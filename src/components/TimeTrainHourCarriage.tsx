@@ -13,7 +13,7 @@ function ReadingSilhouette() {
 }
 
 export function TimeTrainHourCarriage({ hour, activeMinutes }: { hour: number; activeMinutes: number }) {
-  return <figure className="hour-carriage" aria-label={`${hour}:00 至 ${hour + 1}:00 放大车厢，办公人物场景示意`}>
+  return <figure className="hour-carriage hour-carriage--freight" aria-label={`${hour}:00 至 ${hour + 1}:00 放大货厢，办公人物场景示意`}>
     <div className="hour-carriage-caption"><span>{String(hour).padStart(2, '0')}:00 — {String(hour + 1).padStart(2, '0')}:00</span><small>记录覆盖 {activeMinutes} 个分钟格</small></div>
     <div className="hour-carriage-roof" aria-hidden="true"><i /><i /><i /></div>
     <div className="hour-carriage-body">

@@ -143,8 +143,10 @@ html:not([data-skin]) .gs-drawer-layout,html[data-skin=default] .gs-drawer-layou
 .title-todo-panel small{white-space:nowrap;color:var(--color-ganshale-muted);font-size:10px}
 .title-todo-empty{color:var(--color-ganshale-muted);justify-content:center}
 .gs-drawer-todos{margin-top:auto;padding:18px 0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;flex-shrink:0}
-.gs-drawer-todos-label{font-size:11px;line-height:1.4;text-align:center;white-space:nowrap;color:var(--color-ganshale-muted)}
-.gs-drawer-layout[data-drawer-collapsed=true] .gs-drawer-todos-label{font-size:10px;letter-spacing:-.04em}
+.gs-drawer-todos-label{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:28px;padding:0 8px;border:0;border-radius:7px;background:transparent;cursor:pointer;font-size:12px;font-weight:600;white-space:nowrap;color:var(--color-ganshale-muted)}
+.gs-drawer-todos-label:hover,.gs-drawer-todos-label[aria-expanded=true]{background:color-mix(in srgb,var(--color-ganshale-accent) 10%,transparent);color:var(--color-ganshale-accent)}
+.gs-drawer-layout[data-drawer-collapsed=true] .gs-drawer-todos-label{font-size:10px;letter-spacing:-.04em;padding:0}
+.gs-drawer-layout[data-drawer-collapsed=true] .gs-drawer-todos-label svg{display:none}
 .gs-drawer-todos .title-todos{position:relative;left:auto;top:auto;transform:none;height:auto;background:transparent}
 .gs-drawer-todos .title-todo-traffic{max-height:none;padding:3px;gap:8px}
 .gs-drawer-layout[data-drawer-collapsed=true] .gs-drawer-todos .title-todo-traffic{flex-direction:column}

@@ -8,6 +8,7 @@ assert.equal(dailyCityFloors(NaN),0)
 for(const [year,month,count]of [[2026,0,31],[2026,1,28],[2024,1,29],[2026,3,30]]){
  const lots=monthCityLots(year,month,[]);assert.equal(lots.length,count);assert.equal(new Set(lots.map(l=>l.date)).size,count);assert.ok(lots.every(l=>l.seconds===0&&l.floors===0));assert.equal(lots[0].day,1);assert.equal(lots.at(-1).day,count)
  const lastRow=lots.filter(l=>l.row===3);assert.equal(lastRow.length,count-24);assert.equal(lastRow[0].columns,count-24)
+ assert.equal(new Set(lots.map(l=>l.row)).size,4)
  assert.ok(Math.abs(lastRow.at(-1).x+lastRow.at(-1).plotWidth-(lastRow[0].x+1136-14))<.001,'Last row must use exactly its dates, not leave a phantom day 32')
 }
 const lots=monthCityLots(2026,0,[{date:'2026-01-01',seconds:4*3600},{date:'2026-01-01',seconds:4*3600},{date:'2026-01-02',seconds:6*3600},{date:'2026-02-01',seconds:24*3600}])
